@@ -5,7 +5,7 @@
 <meta name="description" content="Go live with a plan, always know what's next, and keep it flowing. Opening January 2027.">
 <meta property="og:title" content="Room Rescue"><meta property="og:description" content="Go live with a plan, always know what's next, and keep it flowing. Opening January 2027.">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&family=Nunito:wght@500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -17,32 +17,43 @@ a.go,button{display:inline-block;font:700 19px/1.2 Nunito,ui-rounded,system-ui,s
 h1,h2,h3,.brand,.scr .q,a.go,button,#join label{font-family:Fredoka,ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif!important}
 h1,h2,.brand,.scr .q{font-weight:600!important}h3,a.go,button{font-weight:600!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.logo{font:400 34px/1.5 Pacifico,'Brush Script MT',cursive!important;color:#d3145a}
+.pop{font:400 1.02em/1.35 Pacifico,'Brush Script MT',cursive;color:#d3145a;display:inline-block}
+.wave{display:block;width:100%;height:clamp(24px,4vw,56px);margin-bottom:-1px}
+.band{position:relative;overflow:hidden}.in{position:relative}
+.deco i{position:absolute;width:28px;animation:bob 4s ease-in-out infinite alternate}.deco i:nth-child(even){animation-delay:-2s}.deco svg{display:block;width:100%}
+.logo{margin-bottom:18px}
+@media(max-width:819px){.deco i:nth-child(n+2){display:none}}
+@keyframes bob{to{transform:translateY(-10px) rotate(8deg)}}
+a.go,button{border-radius:999px;background:#e8175d;box-shadow:0 5px 0 #a80d40;transition:transform .12s,box-shadow .12s}a.go:active,button:active{transform:translateY(4px);box-shadow:0 1px 0 #a80d40}
 </style></head><body>
 <style>
 .hero{display:grid;gap:36px;align-items:center}.hero p{font-size:clamp(19px,2vw,23px);max-width:30em;margin:18px 0 26px}
 .brand{font-weight:800;font-size:22px;margin-bottom:clamp(20px,4vw,48px)}
-.dev{background:#231133;border-radius:42px;padding:12px;width:min(100%,370px);margin:auto}
+.say1,.say2{position:absolute;background:#fff;color:#231133;font:600 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;padding:10px 15px;border-radius:18px;box-shadow:0 6px 18px #b8145040;z-index:2}.say1{top:-20px;left:-8px;transform:rotate(-5deg);border-bottom-left-radius:4px}.say2{bottom:-18px;right:-6px;transform:rotate(4deg);border-bottom-right-radius:4px;background:#ffe27a}
+.dev{position:relative;box-shadow:0 22px 40px #b8145040;background:#231133;border-radius:42px;padding:12px;width:min(100%,370px);margin:auto}
 .scr{border-radius:31px;min-height:470px;padding:26px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .scr .q{font-weight:800;font-size:31px;line-height:1.1;margin:0}.scr .say{font-size:21px;line-height:1.3;font-weight:500;margin:0}.scr small{font-size:16px;font-weight:500}
 .scr ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.scr li{background:#ffd02e;border-radius:11px;padding:10px 13px;font-size:17px;font-weight:500}.scr li:nth-child(2){background:#8fe3c0}.scr li:nth-child(3){background:#9fe0f5}.scr li:nth-child(5){background:#d6b5ff}.scr li b{display:inline-block;width:3em}
 .bs{margin-top:auto;display:grid;gap:10px}.bs button{width:100%}
 @media(min-width:820px){.hero{grid-template-columns:1.25fr 1fr}}
 </style>
-<div class="band"><div class="in"><p class="brand">Room Rescue</p><div class="hero">
-<div><h1>Go live knowing exactly what's next</h1><p>Room Rescue plans your live before you start, then sits beside you and keeps it flowing. No more wondering what to do or say.</p><a class="go" href="#list">Get on the list</a></div>
-<div class="dev"><div class="scr" id="scr" aria-live="polite"></div></div>
+<div class="band" style="background:linear-gradient(170deg,#ffe27a 0%,#ffc9da 62%,#ffb0cd 100%)"><div class="deco" aria-hidden="true"><i style="top:26px;right:7%;width:38px"><svg viewBox="0 0 32 30"><path fill="#ff7fab" d="M16 29C4 20 1 14 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 5-3 11-15 20z"/><path d="M6 9a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg></i><i style="top:92px;right:21%"><svg viewBox="0 0 32 32"><path fill="#fff" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg></i><i style="top:47%;right:3%;width:24px"><svg viewBox="0 0 32 32"><path fill="#ffb800" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg></i><i style="bottom:30px;left:3%;width:30px"><svg viewBox="0 0 32 30"><path fill="#fff" d="M16 29C4 20 1 14 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 5-3 11-15 20z"/><path d="M6 9a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg></i><i style="bottom:120px;right:4%;width:34px"><svg viewBox="0 0 32 32"><path fill="#fff" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg></i></div><div class="in"><p class="logo">Room Rescue</p><div class="hero">
+<div><h1>Go live knowing <span class="pop">exactly</span> what's next</h1><p>Room Rescue plans your live before you start, then sits beside you and keeps it flowing. No more wondering what to do or say.</p><a class="go" href="#list">Get on the list</a></div>
+<div class="dev"><b class="say1" aria-hidden="true">hi from Texas!</b><b class="say2" aria-hidden="true">this is so fun</b><div class="scr" id="scr" aria-live="polite"></div></div>
 </div></div></div>
 <style>
-.three{display:grid;gap:28px;margin-top:32px}.three p{margin-top:8px}@media(min-width:820px){.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px}}
+.three{display:grid;gap:28px;margin-top:32px}.three p{margin-top:8px}.three>div{border-radius:30px;padding:26px 24px 28px}.three>div:nth-child(1){background:#ffeaa3}.three>div:nth-child(2){background:#ffd3e2}.three>div:nth-child(3){background:#cdeeff}.three>div>svg{width:46px;display:block;margin-bottom:12px}@media(min-width:820px){.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
 </style>
-<div class="band" style="background:#fff"><div class="in"><h2>From hello to goodbye</h2><div class="three">
-<div><h3>Before: walk in prepared</h3><p>Pick your length, your goal and what you want to do. You get your whole live laid out, plus a quick get-ready list.</p></div>
-<div><h3>During: keep it flowing</h3><p>One big prompt at a time, and it moves along by itself, so you can just flow. Going great? Stay on it. Room gets quiet? Roll into one of your own stories.</p></div>
-<div><h3>After: get better each time</h3><p>See how long you went, how close you got to your goal, and one thing to try on your next live.</p></div>
+<svg class="wave" style="background:#ffb0cd" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 30C150 0 250 0 400 30S650 60 800 30s250-30 400 0v30H0z"/></svg><div class="band" style="background:#fff"><div class="in"><h2>From <span class="pop">hello</span> to goodbye</h2><div class="three">
+<div><svg viewBox="0 0 32 32"><path fill="#ffb800" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg><h3>Before: walk in prepared</h3><p>Pick your length, your goal and what you want to do. You get your whole live laid out, plus a quick get-ready list.</p></div>
+<div><svg viewBox="0 0 32 30"><path fill="#e8175d" d="M16 29C4 20 1 14 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 5-3 11-15 20z"/><path d="M6 9a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg><h3>During: keep it flowing</h3><p>One big prompt at a time, and it moves along by itself, so you can just flow. Going great? Stay on it. Room gets quiet? Roll into one of your own stories.</p></div>
+<div><svg viewBox="0 0 32 32"><path fill="#2f9fe0" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg><h3>After: get better each time</h3><p>See how long you went, how close you got to your goal, and one thing to try on your next live.</p></div>
 </div></div></div>
-<div class="band" id="list" style="background:#e8175d;color:#fff"><div class="in"><h2>Opening January 2027</h2><p style="font-size:21px;max-width:34em;margin:16px 0 24px">There are 20 founding spots. Get on the list and you'll hear first.</p>
+<svg class="wave" style="background:#fff" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#e8175d" d="M0 30C150 0 250 0 400 30S650 60 800 30s250-30 400 0v30H0z"/></svg><div class="band" id="list" style="background:#e8175d;color:#fff"><div class="deco" aria-hidden="true"><i style="top:24px;right:6%;width:44px"><svg viewBox="0 0 32 30"><path fill="#ff7fab" d="M16 29C4 20 1 14 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 5-3 11-15 20z"/><path d="M6 9a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg></i><i style="top:96px;right:16%;width:26px"><svg viewBox="0 0 32 32"><path fill="#ffd02e" d="M16 0c2 10 6 14 16 16-10 2-14 6-16 16-2-10-6-14-16-16C10 14 14 10 16 0z"/></svg></i><i style="bottom:26px;right:9%;width:32px"><svg viewBox="0 0 32 30"><path fill="#ff9fc0" d="M16 29C4 20 1 14 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 5-3 11-15 20z"/><path d="M6 9a4 4 0 0 1 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg></i></div><div class="in"><h2>Opening January 2027</h2><p style="font-size:21px;max-width:34em;margin:16px 0 24px">There are 20 founding spots. Get on the list and you'll hear first.</p>
 <style>#join{display:grid;gap:14px;max-width:520px}#join label{font-weight:700;display:grid;gap:6px}#join input{font:500 18px/1.3 Nunito,ui-rounded,system-ui,sans-serif;min-height:54px;padding:12px 15px;border:0;border-radius:14px;background:#fff;color:#231133;width:100%}#join .hp{position:absolute;left:-9999px}#st{font-weight:700;min-height:1.5em}#list a{color:#fff}</style>
-<form id="join" novalidate><label>Your email<input id="em" type="email" autocomplete="email" maxlength="200" required></label><label>Your live username<input id="un" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="@"></label><label class="hp" aria-hidden="true">Leave this blank<input id="hp" tabindex="-1" autocomplete="off"></label><button id="go" class="go">Save me a spot in line</button><p id="st" role="status"></p></form>
+<form id="join" novalidate><label>Your email<input id="em" type="email" autocomplete="email" maxlength="200" required></label><label>Your live username<input id="un" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="@"></label><label class="hp" aria-hidden="true">Leave this blank<input id="hp" tabindex="-1" autocomplete="off"></label><button id="go" class="go" style="background:#ffd02e;color:#231133;box-shadow:0 5px 0 #c99a00">Save me a spot in line</button><p id="st" role="status"></p></form>
 <p style="font-size:16px;margin-top:10px;max-width:34em">I'll only email you about Room Rescue. Questions? <a href="mailto:hello@floridamomof8.com">hello@floridamomof8.com</a> or <a href="https://www.tiktok.com/@floridamomof8">@floridamomof8</a> on TikTok.</p></div></div>
 <div class="band" style="background:#231133;color:#fff;padding-block:28px"><div class="in"><p style="font-size:16px">Made by a live host, Florida Mom of 8. Room Rescue is independent and isn't connected to or endorsed by TikTok.</p></div></div>
 <script>
