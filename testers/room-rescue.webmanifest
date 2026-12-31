@@ -1,0 +1,15 @@
+{
+ "name": "Room Rescue",
+ "short_name": "Room Rescue",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#ffd02e",
+ "theme_color": "#ffd02e",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Rescue</title>
+<meta property="og:title" content="Room Rescue: tester version"><meta property="og:description" content="Walk in with a plan, always know what's next, and keep it flowing."><meta property="og:image" content="https://roomrescue.app/icon.png">
+<meta name="claude:search" content="Room Rescue is a coach for livestream hosts that sits beside the phone during a live. The host picks a length, a goal and segments, sees the whole live as a timed plan, ticks a get-ready checklist, then gets one big colourful prompt at a time with words to say, a timer, trivia, a goal bar and help when stuck or when nobody answers. It ends with a recap. Also known as a run of show, teleprompter or live stream planner.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="room-rescue.webmanifest"><meta name="apple-mobile-web-app-title" content="Room Rescue">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Pacifico&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1224);--ink:light-dark(#231133,#fff);--soft:light-dark(#f6effa,#2b1f39);--line:light-dark(#bba9c8,#66537a);--hot:#ffd02e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,8vw,52px);line-height:1.05;font-weight:800}h2{font-size:21px;line-height:1.2}
+button{font:700 17px/1.2 Nunito,ui-rounded,system-ui,sans-serif;color:inherit;min-height:48px;padding:10px 16px;border:2px solid currentColor;border-radius:14px;background:none;cursor:pointer;touch-action:manipulation}
+input,textarea{font:500 17px/1.4 Nunito,ui-rounded,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-height:48px}
+:focus-visible{outline:4px solid #2f7bff;outline-offset:2px}
+.big{background:#231133;color:#fff;border-color:#231133;font-size:21px;min-height:64px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,button,summary,.stats b{font-family:Fredoka,ui-rounded,system-ui,sans-serif!important;font-weight:600!important}
+.top{background:linear-gradient(165deg,#ffe27a,#ffc9da 60%,#ffb0cd)!important}
+.top h1.logo{font:400 clamp(46px,11vw,72px)/1.35 Pacifico,"Brush Script MT",cursive!important;color:#d3145a}
+.top .big{background:#e8175d;border-color:#e8175d}
+</style></head><body>
+<style>
+.top{background:var(--hot);color:#231133;padding:32px max(5vw,16px) 28px}.in{max-width:760px;margin:auto}
+.top p{margin:10px 0 20px;max-width:34em}
+.body{padding:28px max(5vw,16px) 48px}.body .in{display:grid;gap:30px}
+.sec{display:grid;gap:12px}.sec small{font-size:15px}
+.pick button{border-color:var(--line)}.pick button[aria-pressed=true]{background:#231133;color:#fff;border-color:#231133}
+:root[data-theme=dark] .pick button[aria-pressed=true]{background:var(--hot);color:#231133}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pick button[aria-pressed=true]{background:var(--hot);color:#231133}}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.segs button{text-align:left;border:0;background:var(--soft);display:flex;align-items:center;gap:10px}
+.segs i{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);flex:none}
+.segs button[aria-pressed=true]{background:var(--c);color:#231133}.segs button[aria-pressed=true] i{background:#231133;border-color:#231133}
+.stage{min-height:100%;background:var(--c);color:#231133;display:flex;flex-direction:column;padding:16px max(4vw,16px) 20px;gap:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.bar button{min-height:44px;font-size:15px;padding:8px 13px}.bar .row{flex-wrap:nowrap}
+.cue{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:900px;width:100%;margin:auto}
+.cue h1{font-size:clamp(38px,9vw,72px)}.cue .say{font-size:clamp(22px,4.6vw,34px);line-height:1.3;font-weight:500}
+.left{font-weight:700;font-size:18px}.left.up{background:#231133;color:#fff;padding:8px 14px;border-radius:12px;align-self:flex-start}
+.foot{display:grid;gap:12px;max-width:900px;width:100%;margin:0 auto}
+.goal{background:#fff;border-radius:18px;padding:14px;display:grid;gap:10px}
+.cells{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}.cells i{height:24px;border-radius:5px;background:#e6dcec}.cells i.on{background:#e8175d}
+.goal button{min-height:44px;padding:8px 6px;font-size:16px}
+.stuck{background:#e8175d;border-color:#e8175d;color:#fff;font-size:20px;min-height:64px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats b{display:block;font-size:clamp(26px,7vw,42px);line-height:1.1;font-weight:800}
+.res{margin:0;padding:0;list-style:none;display:grid;gap:18px}.res b{display:block;font-size:20px}.res span{display:block;font-size:clamp(23px,4.6vw,38px);line-height:1.2;font-weight:700}
+.keys{display:none;font-size:15px}
+@media(min-width:1000px) and (hover:hover){.keys{display:block}}
+@media(min-width:1000px){.cue h1{font-size:clamp(64px,7vw,110px)}.cue .say{font-size:clamp(34px,3.4vw,54px)}.cue,.foot{max-width:1240px}}
+.how{margin:0;padding-left:1.3em;display:grid;gap:8px}summary{font-weight:700;font-size:19px;min-height:44px;cursor:pointer}details.sec[open]{display:block}details.sec>*{margin-bottom:12px}label{font-weight:500}
+.plan{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px}.plan li{background:var(--c);color:#231133;border-radius:10px;padding:9px 13px;font-weight:500}.plan b{display:inline-block;width:3.2em}
+.tip{background:#231133;color:#fff;border-radius:18px;padding:20px;font-size:19px}
+.hist{display:grid;gap:8px}.hist div{display:flex;justify-content:space-between;gap:12px;background:var(--soft);border-radius:12px;padding:12px 14px}
+</style>
+<main id="app" style="height:100%"></main>
+<script>
+{
+const SEG={
+welcome:{n:'Welcome people in',c:'#ffd02e',m:3,l:["Hey, welcome in! If you're new, tell me where you're watching from.|Just type your state's two letters.", "So glad you're here! How's your day going?|Type 1 for good, 2 for rough.", "If you just walked in, here's what we do in this room...|Type NEW if it's your first time.", "Read three names from the chat and say hello to each one.|Tap the heart if you're listening while you do something else."]},
+goals:{n:"Share today's goal",c:'#8fe3c0',m:3,l:["Here's what I'm working toward today, and why it matters to me.|Type GOAL if you're working on one too.", "What's YOUR goal this week?|Type 1 for followers, 2 for money, 3 for just showing up.", "Quick update: here's how far we've come today.|Type a number: how many minutes have you been here?"]},
+growth:{n:'Share a growth tip',c:'#8fd0ff',m:8,l:["Here's one thing I changed on my lives that I'd tell a brand-new host to try.|Type 1 if you've gone live, 2 if you haven't yet.", "Let's fix a bio! Who wants help with theirs?|Type BIO and I'll look at yours.", "What's the hardest part of going live for you?|Type 1 for nerves, 2 for nobody watching, 3 for what to say.", "When could you go live at the same time every day?|Type AM or PM."]},
+teach:{n:'Teach what you know',c:'#9fe0f5',m:8,l:["Teach them one thing you wish every beginner knew.|Type NEW if this is new to you.", "Show them how you do something, one step at a time.|Type 1 if you've tried it, 2 if you haven't.", "Clear up something people always get wrong about what you do.|Type YES if you thought that too."]},
+shop:{n:'Talk TikTok Shop',c:'#ffb48a',m:8,l:["Who's thought about TikTok Shop but hasn't started?|Type 1 for thinking about it, 2 for already in.", "Let me explain how earning a commission works, in plain words.|Type SHOP if you want me to go slower.", "What's something in your house you already tell everybody to buy?|Kitchen, beauty or kids? Type one word."]},
+trivia:{n:'Trivia speed round',c:'#d6b5ff',m:6,l:[]},
+shout:{n:'Shout out your top 5',c:'#ff9fc0',m:4,l:["Let's celebrate some people! These five have been showing up big today.|Drop a heart for them.", "Thank each person by name, and say one kind thing about them.|Drop a heart for them.", "Who in this chat has been encouraging you?|Just tag one name."]},
+story:{n:'Tell a story',c:'#ffc36b',m:7,l:["Tell them about something funny that happened at home this week.|Type SAME if that's happened to you.", "Tell them about your very first live and how it really went.|Type 1 if you'd have been nervous.", "Share a time you almost quit, and what kept you going.|Type ME if you've been there.", "Tell them something you wish you'd known a year ago.|Type YES if you needed to hear that."]},
+tags:{n:'Hashtags and post ideas',c:'#b9e86f',m:5,l:["What's your page about? I'll help you think of hashtags.|One word is plenty: mom, gaming, beauty, food...", "Let's come up with one post idea for somebody.|Type IDEA and I'll pick you.", "Say what the video is about, then turn that into hashtags.|Type one word about your last video."]},
+close:{n:'Bring it home',c:'#ffd02e',m:5,l:["We're almost done! Thank you for spending your time with me today.|Type BYE so I can say it back.", "Before I go: here's the one thing I want you to remember from today.|Type GOT IT if that helped.", "Tell them exactly when you'll be live next, and invite them back.|Type 1 if you'll be there."]}};
+const ORD=['goals','teach','trivia','shout','story','growth','shop','tags'];
+const TR=[["What's the largest ocean on Earth?","The Pacific"],["How many legs does a spider have?","Eight"],["Which planet is closest to the sun?","Mercury"],["What do bees make?","Honey"],["How many sides does a hexagon have?","Six"],["What's the tallest animal in the world?","The giraffe"],["Which month has the fewest days?","February"],["What is frozen water called?","Ice"],["How many strings does a standard guitar have?","Six"],["What's a baby kangaroo called?","A joey"],["What's the capital of France?","Paris"],["How many hearts does an octopus have?","Three"],["Which fruit wears its seeds on the outside?","The strawberry"],["What color do you get mixing blue and yellow paint?","Green"],["How many minutes are in two hours?","120"],["What gas do plants take in from the air?","Carbon dioxide"],["What's the hardest natural substance?","Diamond"],["How many zeros are in one million?","Six"]];
+const STUCK=["Beach or mountains?|Type 1 for beach, 2 for mountains.", "What did everybody eat today?|One word. Mine first.", "How's your day, from 1 to 10?|Just the number.", "What's one good thing that happened this week?|Type YES if you've had one.", "Ask me anything. I'll take the first question I see.|Type ? and I'll answer what people always ask me.", "What's your best money-saving trick?|Type 1 for coupons, 2 for buying less, 3 for no idea.", "I knew I was grown when...|Type SAME if mine is yours too.", "Early bird or night owl?|Type 1 for early, 2 for night.", "What song is stuck in your head?|Just the singer's name.", "What's a small win you're proud of?|Type WIN and I'll cheer for you.", "What state are you in, and what's it known for?|Just the two letters.", "Coffee, tea or soda?|Type C, T or S.", "Pick a name in the chat and say something kind to them.|Drop a heart for them."];
+const app=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='room-rescue-test-1';
+let S={v:'setup',len:90,goal:'50',fb:['','',''],on:['goals','teach','trivia','shout','story'],names:'',mine:'',stories:'',flow:true,live:null,hist:[],best:''},end=false,help=null,quiet=false,ck={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const el=()=>{const l=S.live;return (l.pa||Date.now())-l.st-l.pm};
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const goalN=()=>Math.max(0,Math.round(+S.goal||0));
+let lock=null;const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
+const rnd=n=>Math.floor(Math.random()*n);
+const cur=()=>{const l=S.live;if(help===null&&l.seg==='trivia'){const q=TR[l.li.trivia%TR.length];return [q[0],'Give a hint, then the answer: '+q[1]+'.']}
+ const x=help??SEG[l.seg].l[l.li[l.seg]%SEG[l.seg].l.length],i=x.indexOf('|');return i<0?[x,'Type 1 if you agree, 2 if you don’t.']:[x.slice(0,i).trim(),x.slice(i+1).trim()]};
+function go(k){quiet=false;const l=S.live;l.seg=k;l.ss=el();l.li[k]=(l.li[k]??rnd(9))+1;l.rev=false;l.ex=0;l.done.push(k)}
+const segLeft=()=>{const l=S.live;return SEG[l.seg].m*6e4+(l.ex||0)-(el()-l.ss)};
+function next(){const l=S.live,left=S.len*6e4-el();
+ if(left<=5.5*6e4&&l.seg!=='close')return go('close');
+ if(l.seg==='close')return finish();
+ const segs=ORD.filter(k=>S.on.includes(k));
+ if(!segs.length||(l.seg!=='welcome'&&l.since>=2)){l.since=0;return go('welcome')}
+ l.since++;go(segs[l.pos++%segs.length])}
+function peek(){const l=S.live;if(l.seg==='close')return 'Wrap up';if(S.len*6e4-el()<=5.5*6e4)return SEG.close.n;const g=ORD.filter(k=>S.on.includes(k));
+ return !g.length||(l.seg!=='welcome'&&l.since>=2)?SEG.welcome.n:SEG[g[l.pos%g.length]].n}
+function finish(){const l=S.live,min=Math.round(el()/6e4);S.last={d:new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}),min,earned:l.sum.reduce((a,b)=>a+b,0),goal:goalN(),stuck:l.stuck,quiet:l.quiet||0,len:S.len,segs:[...new Set(l.done)].filter(k=>k!=='welcome'&&k!=='close'),best:''};
+ S.hist.unshift(S.last);S.hist=S.hist.slice(0,30);S.live=null;S.v='recap';end=false;help=null;quiet=false;try{lock?.release()}catch(e){}}
+function tip(r){if(r.quiet>=3&&!lines(S.stories).length)return "The room went quiet "+r.quiet+" times. Add three stories you love to tell, and I'll hand you one each time.";
+if(r.stuck>=3)return "You tapped I'm stuck "+r.stuck+" times. Before your next live, add three lines of your own so the help sounds like you.";
+ if(r.min<r.len*.7)return "You planned "+r.len+" minutes and went "+r.min+". Set a shorter plan next time and finish it. You can stretch it later.";
+ if(r.goal&&r.earned>=r.goal)return "You reached your goal! Raise it a little next time and tell the room early.";
+ if(r.best)return "“"+SEG[r.best].n+"” went best. Do it sooner next time, while people are still arriving.";
+ return "Share your goal in the first ten minutes next time, then update the room halfway through."}
+const CK=['Phone charged or plugged in','Notifications off','Light on your face','Water nearby','Live title typed','First thing I’ll say is ready'];
+function plan(){const segs=ORD.filter(k=>S.on.includes(k)),o=[];let t=0,k='welcome',n=0,i=0;while(o.length<60){o.push([t,k]);if(k==='close')break;t+=SEG[k].m;if(S.len-t<=5.5)k='close';else if(!segs.length||(k!=='welcome'&&n>=2)){n=0;k='welcome'}else{n++;k=segs[i++%segs.length]}}return o}
+const prep=()=>`<div class="sec"><h2>Your live, start to finish</h2><ol class="plan">${plan().map(([t,k])=>`<li style="--c:${SEG[k].c}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${SEG[k].n}</li>`).join('')}</ol><small>This is your plan. Skip ahead or stay longer any time you like.</small></div>
+<div class="sec"><h2>Before you go on</h2><div class="segs">${CK.map((c,i)=>`<button id="ck${i}" data-a="ck" data-x="${i}" style="--c:#8fe3c0" aria-pressed="${!!ck[i]}"><i></i>${c}</button>`).join('')}</div></div>
+<button class="big" id="start2" data-a="start">I'm ready. Start my live</button>`;
+function setup(){return `<div class="top"><div class="in"><h1 class="logo">Room Rescue</h1><p><b>Ready to go live?</b> Walk in with a plan, always know what's next, and keep it flowing from hello to goodbye.</p><button class="big" id="start" data-a="start">Start my live</button></div></div>
+<div class="body"><div class="in">
+${how()}<div class="sec"><h2>How long?</h2><div class="row pick">${[30,60,90,120].map(m=>`<button id="len${m}" data-a="len" data-x="${m}" aria-pressed="${S.len===m}">${m} min</button>`).join('')}</div></div>
+<div class="sec"><h2>How should it move along?</h2><div class="row pick"><button id="fl1" data-a="flow" data-x="1" aria-pressed="${!!S.flow}">By itself</button><button id="fl0" data-a="flow" data-x="" aria-pressed="${!S.flow}">When I tap Next</button></div><small>By itself means no tapping. The screen changes color when it's time for the next part, and Keep going lets you stay.</small></div>
+<div class="sec"><label for="goal"><h2>Today's goal in dollars</h2></label><input id="goal" data-f="goal" inputmode="numeric" value="${esc(S.goal)}"><small>Starts at $50 as an example. Leave it blank to hide the goal bar.</small></div>
+<div class="sec"><h2>What's in today's live?</h2><div class="segs">${ORD.map(k=>`<button id="s-${k}" data-a="seg" data-x="${k}" style="--c:${SEG[k].c}" aria-pressed="${S.on.includes(k)}"><i></i>${SEG[k].n}</button>`).join('')}</div></div>
+<div class="sec"><label for="stories"><h2>Stories you could tell for three minutes</h2></label><textarea id="stories" data-f="stories" rows="4" placeholder="One per line, just a few words each">${esc(S.stories)}</textarea><small>When the room goes quiet, I'll hand you one of these.</small></div>
+<div class="sec"><label for="names"><h2>People to shout out</h2></label><textarea id="names" data-f="names" rows="3" placeholder="One name per line">${esc(S.names)}</textarea></div>
+<div class="sec"><label for="mine"><h2>Your own “I'm stuck” lines</h2></label><textarea id="mine" data-f="mine" rows="4" placeholder="One per line. Add | and an easy reply, like: Zoo or hippo? | Type 1 or 2">${esc(S.mine)}</textarea></div>
+${prep()}${hist()}</div></div>`}
+function how(){const b=`<ol class="how"><li><b>Use a second screen.</b> Put this on a tablet, spare phone or monitor, right beside the phone you're live on.</li><li><b>Add three or four stories below.</b> Just a few words each. This is what makes it sound like you.</li><li><b>Check your plan</b> and the get-ready list, then tap Start my live. It moves along by itself. Tap Keep going to stay on something good.</li><li><b>Need a hand?</b> Tap I'm stuck for something to say, or Nobody answered if the room goes quiet.</li></ol><p>Please try it on 3 lives. After each one, there's a spot to tell me what you loved and what bugged you. Be honest, that's the whole point!</p><p>It doesn't connect to TikTok, so you tap in your own earnings. What you type stays on this device, in this browser.</p>`;
+ return S.hist.length?`<details class="sec"><summary>How this works</summary>${b}</details>`:`<div class="sec"><h2>Thanks for testing this!</h2>${b}</div>`}
+const FQ=['When did it actually help you?','What bugged you, or what did you ignore?','What do you wish it did?'];
+function fbk(){return `<div class="sec"><h2>Tell me the truth</h2>${FQ.map((q,i)=>`<label for="fb${i}">${q}</label><textarea id="fb${i}" data-n="${i}" rows="2">${esc(S.fb[i])}</textarea>`).join('')}<button id="cp" data-a="copy" class="big">Copy my feedback</button><p id="cm" role="status">Then paste it in a message to me, @floridamomof8, or email hello@floridamomof8.com.</p></div>`}
+function hist(){return S.hist.length?`<div class="sec"><h2>Your past lives</h2><div class="hist">${S.hist.slice(0,10).map(r=>`<div><span>${esc(r.d)}</span><span>${r.min} min</span><b>$${r.earned}</b></div>`).join('')}</div><small>Saved on this device only.</small></div>`:''}
+function live(){const l=S.live,g=SEG[l.seg],G=goalN(),sum=l.sum.reduce((a,b)=>a+b,0);
+ if(quiet){const c=cur(),t=lines(S.stories),y=t.length?t[(l.quiet-1)%t.length]:'';return `<div class="stage" style="--c:#8fd0ff"><div class="cue"><p class="left">Quiet is fine. You asked: ${esc(c[0])}</p><ol class="res"><li><b>Answer it yourself</b><span>Say your answer and the reason why.</span></li><li><b>Make it easy</b><span>${esc(c[1])}</span></li><li><b>Keep talking</b><span>${y?'“While you type, let me tell you about '+esc(y)+'.”':'“While you type, let me tell you why I asked.”'}</span></li></ol></div><div class="foot"><button class="big" id="qb" data-a="back">I'm rolling again</button><button id="qn" data-a="next">Move on to: ${esc(peek())}</button></div></div>`}
+ if(help!==null)return `<div class="stage" style="--c:#ff9fc0"><div class="cue"><p class="left">Say this:</p><h1 style="font-size:clamp(32px,7.5vw,60px)">${esc(cur()[0])}</h1></div><div class="foot"><button class="big" id="hb" data-a="back">Got it, back to my live</button><div class="row"><button id="hq" data-a="quiet">Nobody answered</button><button id="ha" data-a="stuck">Another one</button></div></div></div>`;
+ let say;if(l.seg==='trivia'){const q=TR[l.li.trivia%TR.length];say=`<p class="say">${q[0]}</p>`+(l.rev?`<p class="say"><b>${q[1]}!</b></p>`:'')}
+ else say=`<p class="say">${esc(cur()[0])}</p>`;
+ const sy=lines(S.stories);if(l.seg==='story'&&sy.length)say=`<p class="say">Tell them about ${esc(sy[l.li.story%sy.length])}.</p>`;const nm=lines(S.names);if(l.seg==='shout'&&nm.length)say+=`<p class="say"><b>${nm.slice(0,5).map(esc).join(', ')}</b></p>`;
+ return `<div class="stage" style="--c:${g.c}"><div class="bar"><span id="tl"></span><span class="row"><button id="pz" data-a="pause">${l.pa?'Resume':'Pause'}</button><button id="en" data-a="end">${end?'Yes, end it':'End'}</button></span></div>
+<div class="cue"><h1>${g.n}</h1>${say}<div class="row" style="flex-wrap:wrap"><button style="flex:0 1 auto" id="ot" data-a="other">${l.seg==='trivia'?(l.rev?'Next question':'Show the answer'):'Say something else'}</button><button style="flex:0 1 auto;background:#231133;color:#fff;border-color:#231133" id="qt" data-a="quiet">Nobody answered</button><button style="flex:0 1 auto" id="kg" data-a="keep">Keep going +5 min</button></div><p class="left" id="sl"></p></div>
+<div class="foot">${G?`<div class="goal"><div class="bar"><span>$${sum} of $${G}</span><span>${sum>=G?'You did it!':'$'+(G-sum)+' to go'}</span></div><div class="cells">${Array.from({length:20},(_,i)=>`<i class="${sum/G*20>=i+1?'on':''}"></i>`).join('')}</div><div class="row">${[1,5,20].map(n=>`<button id="a${n}" data-a="add" data-x="${n}">+$${n}</button>`).join('')}<button id="un" data-a="undo">Undo</button></div></div>`:''}
+<div class="row"><button class="stuck" id="st" data-a="stuck">I'm stuck</button><button class="big" id="nx" data-a="next" style="width:auto">Next</button></div><p style="font-weight:500">Up next: <span id="pk"></span></p><p class="keys">Keyboard: N next, Q nobody answered, S stuck, K keep going, B back</p></div></div>`}
+function recap(){const r=S.last;return `<div class="top"><div class="in"><h1>You showed up. That's a win.</h1><p>Room Rescue recap for ${esc(r.d)}</p><div class="stats"><div><b>${r.min}</b>minutes live</div><div><b>$${r.earned}</b>${r.goal?'of $'+r.goal:'earned'}</div><div><b>${r.segs.length}</b>segments done</div></div></div></div>
+<div class="body"><div class="in">${r.segs.length?`<div class="sec"><h2>Which part went best?</h2><div class="segs">${r.segs.map(k=>`<button id="b-${k}" data-a="best" data-x="${k}" style="--c:${SEG[k].c}" aria-pressed="${r.best===k}"><i></i>${SEG[k].n}</button>`).join('')}</div></div>`:''}
+<div class="tip"><h2>Try this next time</h2><p style="margin-top:8px">${tip(r)}</p></div>${fbk()}<button class="big" id="nw" data-a="home" style="background:#ffd02e;color:#231133;border-color:#ffd02e">Plan my next live</button>${hist()}</div></div>`}
+function tick(){if(S.v!=='live'||help!==null||quiet)return;const l=S.live,a=document.getElementById('tl');if(!a)return;const left=S.len*6e4-el();
+ a.textContent=l.pa?'Paused':left>0?mmss(left)+' left':'Bonus time!';
+ const s=segLeft(),x=document.getElementById('sl'),auto=S.flow&&!l.pa&&l.seg!=='close';
+ if(auto&&s<=-15e3){next();draw();return}x.className=s>(auto?3e4:0)?'left':'left up';
+ x.textContent=s>(auto?3e4:0)?mmss(s)+' on this one':auto?(s>0?'Start wrapping up. Next: '+peek():'Moving to '+peek()+' in '+Math.max(0,Math.ceil((s+15e3)/1e3))):l.seg==='close'?'Say goodbye, then tap End':'Time’s up! Tap Next, or keep this going';
+ document.getElementById('pk').textContent=peek()}
+function draw(){const f=document.activeElement?.id;app.innerHTML=S.v==='live'?live():S.v==='recap'?recap():setup();if(f)document.getElementById(f)?.focus({preventScroll:true});tick();save()}
+async function copy(){const r=S.last,t='Room Rescue feedback\n'+r.d+', '+r.min+' minutes live\nTapped Nobody answered: '+(r.quiet||0)+'\nTapped I\'m stuck: '+r.stuck+(r.best?'\nBest part: '+SEG[r.best].n:'')+'\n\n'+FQ.map((q,i)=>q+'\n'+(S.fb[i].trim()||'(blank)')).join('\n\n'),m=document.getElementById('cm');
+ try{await navigator.clipboard.writeText(t);m.textContent='Copied! Now paste it in a message to @floridamomof8, or email hello@floridamomof8.com.'}catch(e){let x=document.getElementById('fx');if(!x){x=document.createElement('textarea');x.id='fx';x.rows=8;x.readOnly=true;x.setAttribute('aria-label','Your feedback to copy');m.after(x)}x.value=t;x.select();m.textContent='Press and hold the text below to copy it, then send it to @floridamomof8.'}}
+app.addEventListener('input',e=>{const f=e.target.dataset.f,fn=e.target.dataset.n;if(fn){S.fb[fn]=e.target.value;save()}if(f){S[f]=e.target.value;save()}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='copy')return copy();const a=b.dataset.a,x=b.dataset.x,l=S.live,v=S.v;if(a!=='end')end=false;
+ if(a==='len')S.len=+x;
+ if(a==='flow')S.flow=!!x;
+ if(a==='seg')S.on=S.on.includes(x)?S.on.filter(k=>k!==x):[...S.on,x];
+ if(a==='ck')ck[x]=!ck[x];
+ if(a==='start'){ck={};S.live={st:Date.now(),pa:0,pm:0,seg:'',ss:0,li:{},pos:0,since:0,sum:[],stuck:0,sk:rnd(STUCK.length),done:[],rev:false};S.v='live';go('welcome');wake()}
+ if(a==='next'){help=null;quiet=false;next()}
+ if(a==='quiet'){l.quiet=(l.quiet||0)+1;quiet=true}
+ if(a==='other'){if(l.seg==='trivia'&&!l.rev)l.rev=true;else{l.li[l.seg]++;l.rev=false}}
+ if(a==='stuck'){const all=[...lines(S.mine),...STUCK];if(help===null)l.stuck++;help=all[l.sk++%all.length]}
+ if(a==='keep')l.ex=(l.ex||0)+3e5+Math.max(0,-segLeft());
+ if(a==='back'){help=null;quiet=false;const z=segLeft();if(S.flow&&z<2e4)l.ex=(l.ex||0)+2e4-z}
+ if(a==='add')l.sum.push(+x);if(a==='undo')l.sum.pop();
+ if(a==='pause'){if(l.pa){l.pm+=Date.now()-l.pa;l.pa=0}else l.pa=Date.now()}
+ if(a==='end'){if(end)finish();else end=true}
+ if(a==='best'){S.last.best=S.last.best===x?'':x;S.hist[0]=S.last}
+ if(a==='home'){S.v='setup';S.fb=['','','']}
+ draw();if(S.v!==v)scrollTo(0,0)});
+addEventListener('keydown',e=>{if(S.v!=='live'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const k={n:'next',q:'quiet',s:'stuck',k:'keep',b:'back'}[e.key.toLowerCase()];if(k){const b=app.querySelector('[data-a='+k+']');if(b){e.preventDefault();b.click()}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.v==='live')wake()});
+const boot=d=>{try{const o=d&&d.v?d:JSON.parse(localStorage.getItem(KEY)||'null');if(o)S={...S,...o}}catch(e){}draw();setInterval(tick,500)};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);
+}
+</script></body></html>
