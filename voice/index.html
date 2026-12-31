@@ -20,49 +20,52 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,.btn:focus-visib
 .show{min-height:190px;border-radius:20px;background:#ffd9a0;padding:20px;display:grid;align-content:center;gap:8px;text-align:center}.show b{font:600 27px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
 </style></head><body><main>
 <div><h1>Room Rescue</h1><h2>Let's hear your voice!</h2></div>
-<section class="card" id="intro"><p>Read 21 short lines, one at a time. Then you'll hear yourself coaching a pretend live.</p><p>Go somewhere quiet and hold your phone about a hand away. Talk like you're helping a friend, not reading.</p><p>When your phone asks to use the microphone, tap <b>Allow</b>.</p><button class="pink" id="begin">Let's do it</button></section>
+<section class="card" id="intro"><p>Here are your next 20 lines: 14 welcomes and 6 growth tips. Read them one at a time, then hear yourself coach.</p><p>Go somewhere quiet and hold your phone about a hand away. Talk like you're helping a friend, not reading.</p><p>When your phone asks to use the microphone, tap <b>Allow</b>.</p><button class="pink" id="begin">Let's do it</button></section>
 <section class="card" id="card" hidden>
 <div class="dots" id="dots"></div><p><b id="count"></b> <span class="how" id="hint"></span></p>
 <div class="line" id="line"></div><div class="meter" aria-hidden="true"><i id="lv"></i></div>
 <button class="pink" id="rec">Record</button><p id="msg" role="status"></p>
 <div class="row"><button id="hear">Listen</button><button class="dark" id="next">Next line</button></div><button id="back" style="border:0;min-height:44px;padding:4px">Go back one</button></section>
 <section class="card" id="prev" hidden><h2>Hear it as a coach</h2><p id="ptext"></p><div class="show" id="show" hidden><span id="when"></span><b id="what"></b></div><button class="pink" id="play">Play my pretend live</button></section>
-<section class="card" id="fin" hidden><h2>All 21 are done!</h2><p>Room Rescue will use your voice for these lines on this device, in this browser. The robot still says the rest for now.</p><a class="btn dark" href="../testers/">Open Room Rescue</a><button id="save">Save my recordings</button><p>This makes one file. Send it to Claude so your voice can go in the app for everybody.</p></section>
+<section class="card" id="fin" hidden><h2>All 20 are done!</h2><p>Room Rescue will use your voice for these lines on this device, in this browser. The robot still says the rest for now.</p><a class="btn dark" href="../testers/">Open Room Rescue</a><button id="save">Save my recordings</button><p>This makes one file. Send it to Claude so these can go in the app for everybody, too.</p></section>
 <p id="foot" hidden style="font-size:16px">Your recordings stay on this device until you save and send them.</p>
 </main><script>
-const L=[
-['Hey! This is your Room Rescue coach.','Big smile! They can hear it.'],
-['Next up: Welcome people in.','Happy and quick.'],
-["Hey, welcome in! If you're new here, tell me where you're watching from.",'Like you say it on your live.'],
-["So glad you're here! How's your day going so far?",'Warm.'],
-["Next up: Share today's goal.",'Happy and quick.'],
-["Let me tell you what I'm working toward today, and why it matters to me.",'From the heart.'],
-['Next up: Share a growth tip.','Happy and quick.'],
-['Go live at the same time as often as you can.','Like advice to a friend.'],
-['Look at your bio like a stranger would.','Like advice to a friend.'],
-['Next up: Game time.','Have fun with it!'],
-['Quiet is fine. Answer it yourself.','Calm. You are rescuing her.'],
-['Then tell them why you asked.','Calm and sure.'],
-['Now tell them about','Stop right there. Her story comes next.'],
-['Next up: Shout out your top 5.','Happy and quick.'],
-["Let's celebrate some people! These five have been showing up big today.",'Excited!'],
-['Next up: Tell a story.','Happy and quick.'],
-['Next up: Hashtags and post ideas.','Happy and quick.'],
-['You reached your goal! Celebrate, and thank everybody.','Go big on this one!'],
-['Next up: Bring it home.','Happy, and a little softer.'],
-["We're almost done! Thank you for spending your time with me today.",'Sweet and thankful.'],
-['Say this:','Short and clear. You say this right before the words for their room.']];
-const SHOW=[['You tap Start',[0]],['Your live begins',[1,20,2]],['45 seconds later',[20,3]],['Time for the next part',[4,20,5]],['You ask a question, and nobody answers',[10,11]],['You keep going',[6,20,7]],['A gift comes in, and you hit your goal!',[17]],['Time to celebrate people',[13,20,14]],['Almost done',[18,20,19]]];
+// lines already in the app, and where this batch starts in the numbering
+const DONE={"Say this:": "../testers/voice/21.mp3?v=1", "Hey! This is your Room Rescue coach.": "../testers/voice/01.mp3?v=1", "Next up: Welcome people in.": "../testers/voice/02.mp3?v=1", "Hey, welcome in! If you're new here, tell me where you're watching from.": "../testers/voice/03.mp3?v=1", "So glad you're here! How's your day going so far?": "../testers/voice/04.mp3?v=1", "Next up: Share today's goal.": "../testers/voice/05.mp3?v=1", "Let me tell you what I'm working toward today, and why it matters to me.": "../testers/voice/06.mp3?v=1", "Next up: Share a growth tip.": "../testers/voice/07.mp3?v=1", "Go live at the same time as often as you can.": "../testers/voice/08.mp3?v=1", "Look at your bio like a stranger would.": "../testers/voice/09.mp3?v=1", "Next up: Game time.": "../testers/voice/10.mp3?v=1", "Quiet is fine. Answer it yourself.": "../testers/voice/11.mp3?v=1", "Then tell them why you asked.": "../testers/voice/12.mp3?v=1", "Now tell them about": "../testers/voice/13.mp3?v=1", "Next up: Shout out your top 5.": "../testers/voice/14.mp3?v=1", "Let's celebrate some people! These five have been showing up big today.": "../testers/voice/15.mp3?v=1", "Next up: Tell a story.": "../testers/voice/16.mp3?v=1", "Next up: Hashtags and post ideas.": "../testers/voice/17.mp3?v=1", "You reached your goal! Celebrate, and thank everybody.": "../testers/voice/18.mp3?v=1", "Next up: Bring it home.": "../testers/voice/19.mp3?v=1", "We're almost done! Thank you for spending your time with me today.": "../testers/voice/20.mp3?v=1"},FROM=21;
+const L=[["If you just walked in, let me catch you up. Here's what we do in this room, and here's what's coming next.", "Warm, like they just walked in your door."],
+["I'm going to read some names and say hi. If I say yours funny, tell me how to say it right!", "Warm, like they just walked in your door."],
+["If you're just listening while you do something else, I love that.", "Warm, like they just walked in your door."],
+["Who's been here before? I want to say hi to my regulars.", "Warm, like they just walked in your door."],
+["What are you doing while you watch? Tell me, I'm nosy.", "Warm, like they just walked in your door."],
+["Welcome, welcome! This is a kind room.", "Warm, like they just walked in your door."],
+["What brought you in here today? Did you scroll in, or did somebody send you?", "Warm, like they just walked in your door."],
+["If you're new, let me tell you who I am in ten seconds, and why I go live.", "Warm, like they just walked in your door."],
+["What time is it where you are? Let's see how far apart we all are.", "Warm, like they just walked in your door."],
+["Good to see everybody! Before we keep going, how are you really doing today?", "Warm, like they just walked in your door."],
+["Are you a talker or a watcher? Both are welcome in here.", "Warm, like they just walked in your door."],
+["If you like being here, tap follow so you can find me again.", "Warm, like they just walked in your door."],
+["Pick one word for your day so far. I'll go first.", "Warm, like they just walked in your door."],
+["Say hi to somebody else in the chat, not just me.", "Warm, like they just walked in your door."],
+["Look at your bio like a stranger would. Can they tell who you are, what you do, and why they should follow you?", "Like advice to a friend."],
+["Talk even when nobody's typing. Somebody could walk in at any second, and you want them to walk in on something good.", "Like advice to a friend."],
+["Post a video before you go live, so new people have a way to find you and see that you're around.", "Like advice to a friend."],
+["Say people's names. It takes one second, and it's a big reason somebody comes back tomorrow.", "Like advice to a friend."],
+["Don't wait until people show up to start. Start strong, like the room's already full.", "Like advice to a friend."],
+["Your live title should tell people what they get.", "Like advice to a friend."]];
+const isTip=i=>i>=14;
 const $=id=>document.getElementById(id),clips={},au=new Audio();let at=0,db=null,mr=null,busy=false,playing=0;
 const say=t=>$('msg').textContent=t,has=i=>!!clips[L[i][0]],n=()=>L.filter((_,i)=>has(i)).length;
 const opened=new Promise(ok=>{try{const q=indexedDB.open('room-rescue-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onerror=()=>ok();q.onsuccess=()=>{db=q.result;const c=db.transaction('clips').objectStore('clips').openCursor();c.onerror=()=>ok();c.onsuccess=()=>{const k=c.result;if(!k)return ok();if(L.some(x=>x[0]===k.key))clips[k.key]=k.value;k.continue()}}}catch(e){ok()}});
 const keep=(k,v)=>new Promise(ok=>{if(!db)return ok(false);try{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch(e){ok(false)}});
 let url='';function sound(i){return new Promise(ok=>{URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([clips[L[i][0]]],{type:'audio/wav'}));au.onended=()=>ok(true);au.onerror=()=>ok(false);au.src=url;au.play().catch(()=>ok(false))})}
+// play a line from this batch, or one that is already in the app
+function clip(t){const i=L.findIndex(x=>x[0]===t);if(i>=0)return sound(i);return new Promise(ok=>{au.onended=()=>ok(true);au.onerror=()=>ok(false);au.src=DONE[t];au.play().catch(()=>ok(false))})}
+function shows(){const a=L.map((_,i)=>i).filter(has),w=a.filter(i=>!isTip(i)),g=a.filter(isTip),S=(h,list)=>list.length?[[h,'Say this:',L[list[0]][0]],...list.slice(1).map(i=>['','Say this:',L[i][0]])]:[];return [...S('Next up: Welcome people in.',w),...S('Next up: Share a growth tip.',g)]}
 function draw(){const on=mr!==null;$('dots').innerHTML=L.map((_,i)=>`<button data-i="${i}" aria-label="Line ${i+1}${has(i)?', recorded':''}" class="${has(i)?'done':''} ${i===at?'now':''}" ${on||busy?'disabled':''}><i></i></button>`).join('');
  $('count').textContent=`Line ${at+1} of ${L.length}.`;$('hint').textContent=L[at][1];$('line').textContent=L[at][0].replace(/about$/,'about...');
  $('rec').textContent=on?'Stop':has(at)?'Do it over':'Record';$('rec').classList.toggle('on',on);$('rec').disabled=busy;$('hear').disabled=on||busy||!has(at);$('next').disabled=on||busy||at===L.length-1;$('back').disabled=on||busy||at===0;
- const c=n(),need=[0,1,2],ready=need.every(has);$('prev').hidden=!c;$('play').disabled=!ready||on||busy;
- $('ptext').textContent=c===L.length?'Every line is you! Pop in your earbud and tap play.':ready?`You have ${c} so far. Take a listen now, or keep going. It skips the ones you haven't done.`:'Record the first 3 lines and you can hear yourself.';$('fin').hidden=c<L.length}
+ const c=n(),ready=c>=3;$('prev').hidden=!c;$('play').disabled=!ready||on||busy;
+ $('ptext').textContent=c===L.length?'Pop in your earbud and tap play.':ready?`You have ${c} so far. Take a listen now, or keep going. It skips the ones you haven't done.`:'Record any 3 lines and you can hear yourself.';$('fin').hidden=c<L.length}
 // record, then trim the quiet ends and even out the volume
 async function wav(blob){const A=window.AudioContext||window.webkitAudioContext,c=new A();try{const b=await c.decodeAudioData(await blob.arrayBuffer()),R=24000,o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*R)),R),s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start();const d=(await o.startRendering()).getChannelData(0);
  const W=480,e=[];let top=0;for(let i=0;i<d.length;i+=W){let m=0;for(let j=i;j<Math.min(i+W,d.length);j++)m=Math.max(m,Math.abs(d[j]));e.push(m)}
@@ -86,13 +89,13 @@ $('hear').onclick=()=>{stopAll();sound(at).then(ok=>ok||say('Turn your sound up 
 const goTo=i=>{stopAll();at=i;say('');draw()};
 $('next').onclick=()=>goTo(at+1);$('back').onclick=()=>goTo(at-1);$('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled)goTo(+b.dataset.i)};
 $('play').onclick=async()=>{if($('play').textContent==='Stop')return stopAll();stopAll();const me=playing;$('play').textContent='Stop';$('show').hidden=false;
- for(const [w,ids] of SHOW){const x=ids.filter(has);if(!x.length)continue;$('when').textContent=w;for(const i of x){$('what').textContent='“'+L[i][0]+'”';await sound(i);if(me!==playing)return}await new Promise(r=>setTimeout(r,900));if(me!==playing)return}
+ for(const parts of shows()){$('when').textContent=parts[0]?'Time for the next part':'A little later';for(const t of parts){if(!t)continue;$('what').textContent='“'+t+'”';await clip(t);if(me!==playing)return}await new Promise(r=>setTimeout(r,900));if(me!==playing)return}
  stopAll()};
 // one zip file with every clip and the words that go with it
 function zip(files){const T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=-1;for(const x of b)c=T[(c^x)&255]^(c>>>8);return (c^-1)>>>0},E=new TextEncoder(),out=[],cd=[];let off=0,cs=0;
  for(const [name,b] of files){const nm=E.encode(name),c=crc(b),h=(sig,extra)=>{const v=new DataView(new ArrayBuffer(extra?46:30));let p=0;const u2=x=>{v.setUint16(p,x,true);p+=2},u4=x=>{v.setUint32(p,x,true);p+=4};u4(sig);if(extra)u2(20);u2(20);u2(0);u2(0);u2(0);u2(33);u4(c);u4(b.length);u4(b.length);u2(nm.length);u2(0);if(extra){u2(0);u2(0);u2(0);u4(0);u4(off)}return new Uint8Array(v.buffer)};const lh=h(0x04034b50),ch=h(0x02014b50,1);out.push(lh,nm,b);cd.push(ch,nm);off+=30+nm.length+b.length;cs+=46+nm.length}
  const v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,cs,true);v.setUint32(16,off,true);return new Blob([...out,...cd,new Uint8Array(v.buffer)],{type:'application/zip'})}
-$('save').onclick=async()=>{const fs=L.map(([t],i)=>[String(i+1).padStart(2,'0')+'.wav',new Uint8Array(clips[t])]);fs.push(['lines.json',new TextEncoder().encode(JSON.stringify(L.map(([t],i)=>({file:String(i+1).padStart(2,'0')+'.wav',text:t}))))]);const f=new File([zip(fs)],'room-rescue-voice.zip',{type:'application/zip'});
+$('save').onclick=async()=>{const fs=L.map(([t],i)=>[String(FROM+i+1).padStart(2,'0')+'.wav',new Uint8Array(clips[t])]);fs.push(['lines.json',new TextEncoder().encode(JSON.stringify(L.map(([t],i)=>({file:String(FROM+i+1).padStart(2,'0')+'.wav',text:t}))))]);const f=new File([zip(fs)],'room-rescue-voice.zip',{type:'application/zip'});
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove()};
 const enter=()=>{$('intro').hidden=true;$('card').hidden=$('foot').hidden=false;draw()};
