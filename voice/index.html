@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Room Rescue: record your voice</title><meta name="robots" content="noindex"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Pacifico&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:linear-gradient(165deg,#ffe27a,#ffc9da 60%,#ffb0cd) fixed;color:#231133;font:500 18px/1.45 Nunito,ui-rounded,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:18px max(4vw,16px) calc(32px + env(safe-area-inset-bottom));display:grid;gap:18px}
+h1{font:400 clamp(36px,9vw,54px)/1.35 Pacifico,"Brush Script MT",cursive;color:#d3145a;margin:0}h2{font:600 26px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;margin:0}p{margin:0}
+button,.btn{font:600 18px/1.2 Fredoka,ui-rounded,system-ui,sans-serif;min-height:52px;padding:12px 18px;border-radius:16px;border:2px solid #bba9c8;background:#fff;color:#231133;cursor:pointer;text-align:center;text-decoration:none;display:grid;place-items:center}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,.btn:focus-visible{outline:4px solid #231133;outline-offset:3px}
+.pink{background:#e8175d;border-color:#e8175d;color:#fff}.dark{background:#231133;border-color:#231133;color:#fff}
+.card{background:#fff;border-radius:26px;padding:22px 20px;display:grid;gap:16px}
+.line{font:600 clamp(27px,7vw,38px)/1.22 Fredoka,ui-rounded,system-ui,sans-serif;min-height:3.7em;display:grid;align-content:center;text-wrap:balance}
+.how{font-weight:700;color:#a80d40}
+#rec{min-height:78px;font-size:23px;border-radius:24px}#rec.on{background:#231133;border-color:#231133}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dots{display:flex;gap:5px}.dots button{flex:1;min-height:0;height:26px;padding:0;border:0;background:none;display:grid;place-items:center}.dots i{display:block;width:100%;height:9px;border-radius:9px;background:#231133;opacity:.18}.dots .done i{background:#e8175d;opacity:1}.dots .now i{outline:3px solid #231133;outline-offset:1px;opacity:.6}.dots .done.now i{opacity:1}
+.meter{height:10px;border-radius:10px;background:#f1e7f4;overflow:hidden}.meter i{display:block;height:100%;width:0;background:#e8175d;border-radius:10px}
+#msg{font-weight:700;min-height:1.45em}
+.show{min-height:190px;border-radius:20px;background:#ffd9a0;padding:20px;display:grid;align-content:center;gap:8px;text-align:center}.show b{font:600 27px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
+</style></head><body><main>
+<div><h1>Room Rescue</h1><h2>Let's hear your voice!</h2></div>
+<section class="card" id="intro"><p>Read 20 short lines, one at a time. Then you'll hear yourself coaching a pretend live.</p><p>Go somewhere quiet and hold your phone about a hand away. Talk like you're helping a friend, not reading.</p><p>When your phone asks to use the microphone, tap <b>Allow</b>.</p><button class="pink" id="begin">Let's do it</button></section>
+<section class="card" id="card" hidden>
+<div class="dots" id="dots"></div><p><b id="count"></b> <span class="how" id="hint"></span></p>
+<div class="line" id="line"></div><div class="meter" aria-hidden="true"><i id="lv"></i></div>
+<button class="pink" id="rec">Record</button><p id="msg" role="status"></p>
+<div class="row"><button id="hear">Listen</button><button class="dark" id="next">Next line</button></div><button id="back" style="border:0;min-height:44px;padding:4px">Go back one</button></section>
+<section class="card" id="prev" hidden><h2>Hear it as a coach</h2><p id="ptext"></p><div class="show" id="show" hidden><span id="when"></span><b id="what"></b></div><button class="pink" id="play">Play my pretend live</button></section>
+<section class="card" id="fin" hidden><h2>All 20 are done!</h2><p>Room Rescue will use your voice for these lines on this device, in this browser. The robot still says the rest for now.</p><a class="btn dark" href="../testers/">Open Room Rescue</a><button id="save">Save my recordings</button><p>This makes one file. Send it to Claude so your voice can go in the app for everybody.</p></section>
+<p id="foot" hidden style="font-size:16px">Your recordings stay on this device until you save and send them.</p>
+</main><script>
+const L=[
+['Hey! This is your Room Rescue coach.','Big smile! They can hear it.'],
+['Next up: Welcome people in.','Happy and quick.'],
+["Hey, welcome in! If you're new here, tell me where you're watching from.",'Like you say it on your live.'],
+["So glad you're here! How's your day going so far?",'Warm.'],
+["Next up: Share today's goal.",'Happy and quick.'],
+["Let me tell you what I'm working toward today, and why it matters to me.",'From the heart.'],
+['Next up: Share a growth tip.','Happy and quick.'],
+['Go live at the same time as often as you can.','Like advice to a friend.'],
+['Look at your bio like a stranger would.','Like advice to a friend.'],
+['Next up: Game time.','Have fun with it!'],
+['Quiet is fine. Answer it yourself.','Calm. You are rescuing her.'],
+['Then tell them why you asked.','Calm and sure.'],
+['Now tell them about','Stop right there. Her story comes next.'],
+['Next up: Shout out your top 5.','Happy and quick.'],
+["Let's celebrate some people! These five have been showing up big today.",'Excited!'],
+['Next up: Tell a story.','Happy and quick.'],
+['Next up: Hashtags and post ideas.','Happy and quick.'],
+['You reached your goal! Celebrate, and thank everybody.','Go big on this one!'],
+['Next up: Bring it home.','Happy, and a little softer.'],
+["We're almost done! Thank you for spending your time with me today.",'Sweet and thankful.']];
+const SHOW=[['You tap Start',[0]],['Your live begins',[1,2]],['45 seconds later',[3]],['Time for the next part',[4,5]],['You ask a question, and nobody answers',[10,11]],['You keep going',[6,7]],['A gift comes in, and you hit your goal!',[17]],['Time to celebrate people',[13,14]],['Almost done',[18,19]]];
+const $=id=>document.getElementById(id),clips={},au=new Audio();let at=0,db=null,mr=null,busy=false,playing=0;
+const say=t=>$('msg').textContent=t,has=i=>!!clips[L[i][0]],n=()=>L.filter((_,i)=>has(i)).length;
+const opened=new Promise(ok=>{try{const q=indexedDB.open('room-rescue-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onerror=()=>ok();q.onsuccess=()=>{db=q.result;const c=db.transaction('clips').objectStore('clips').openCursor();c.onerror=()=>ok();c.onsuccess=()=>{const k=c.result;if(!k)return ok();if(L.some(x=>x[0]===k.key))clips[k.key]=k.value;k.continue()}}}catch(e){ok()}});
+const keep=(k,v)=>new Promise(ok=>{if(!db)return ok(false);try{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,k);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch(e){ok(false)}});
+let url='';function sound(i){return new Promise(ok=>{URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([clips[L[i][0]]],{type:'audio/wav'}));au.onended=()=>ok(true);au.onerror=()=>ok(false);au.src=url;au.play().catch(()=>ok(false))})}
+function draw(){const on=mr!==null;$('dots').innerHTML=L.map((_,i)=>`<button data-i="${i}" aria-label="Line ${i+1}${has(i)?', recorded':''}" class="${has(i)?'done':''} ${i===at?'now':''}" ${on||busy?'disabled':''}><i></i></button>`).join('');
+ $('count').textContent=`Line ${at+1} of ${L.length}.`;$('hint').textContent=L[at][1];$('line').textContent=L[at][0].replace(/about$/,'about...');
+ $('rec').textContent=on?'Stop':has(at)?'Do it over':'Record';$('rec').classList.toggle('on',on);$('rec').disabled=busy;$('hear').disabled=on||busy||!has(at);$('next').disabled=on||busy||at===L.length-1;$('back').disabled=on||busy||at===0;
+ const c=n(),need=[0,1,2],ready=need.every(has);$('prev').hidden=!c;$('play').disabled=!ready||on||busy;
+ $('ptext').textContent=c===L.length?'Every line is you! Pop in your earbud and tap play.':ready?`You have ${c} so far. Take a listen now, or keep going. It skips the ones you haven't done.`:'Record the first 3 lines and you can hear yourself.';$('fin').hidden=c<L.length}
+// record, then trim the quiet ends and even out the volume
+async function wav(blob){const A=window.AudioContext||window.webkitAudioContext,c=new A();try{const b=await c.decodeAudioData(await blob.arrayBuffer()),R=24000,o=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*R)),R),s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start();const d=(await o.startRendering()).getChannelData(0);
+ const W=480,e=[];let top=0;for(let i=0;i<d.length;i+=W){let m=0;for(let j=i;j<Math.min(i+W,d.length);j++)m=Math.max(m,Math.abs(d[j]));e.push(m)}
+ // ignore the tap on the button at each end when finding the loudest part
+ const mid=e.length>30?e.slice(8,-8):e;top=Math.max(...mid);if(!(top>.012))return null;const th=Math.max(top*.07,.006);let a=e.findIndex((v,i)=>v>th&&e[i+1]>th&&e[i+2]>th),z=e.length-1;while(z>2&&!(e[z]>th&&e[z-1]>th&&e[z-2]>th))z--;if(a<0||z<=a)return null;
+ const x=d.slice(Math.max(0,(a-5)*W),Math.min(d.length,(z+8)*W)),g=Math.min(8,.88/top),v=new DataView(new ArrayBuffer(44+x.length*2)),t=(p,q)=>[...q].forEach((h,i)=>v.setUint8(p+i,h.charCodeAt(0)));
+ t(0,'RIFF');v.setUint32(4,36+x.length*2,true);t(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);t(36,'data');v.setUint32(40,x.length*2,true);
+ const F=240;for(let i=0;i<x.length;i++){const f=Math.min(1,i/F,(x.length-1-i)/F);v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]*g*f))*32767,true)}return v.buffer}finally{c.close&&c.close()}}
+async function start(){if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say('This browser can’t record. Open this page in Safari or Chrome.');
+ stopAll();busy=true;say('Getting the microphone...');draw();let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){busy=false;say(e.name==='NotAllowedError'?'The microphone is blocked. Allow it for this page in your browser settings, then refresh.':'I couldn’t find a microphone.');return draw()}
+ const parts=[],me=new MediaRecorder(st),i=at;let raf=0,ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(st).connect(an);const b=new Uint8Array(512);const lv=()=>{an.getByteTimeDomainData(b);let m=0;for(const q of b)m=Math.max(m,Math.abs(q-128));$('lv').style.width=Math.min(100,m*1.4)+'%';raf=requestAnimationFrame(lv)};lv()}catch(e){}
+ const cap=setTimeout(()=>me.state==='recording'&&me.stop(),20000);
+ me.ondataavailable=e=>e.data.size&&parts.push(e.data);
+ me.onstop=async()=>{clearTimeout(cap);cancelAnimationFrame(raf);$('lv').style.width=0;ac&&ac.close();st.getTracks().forEach(t=>t.stop());mr=null;busy=true;say('One second...');draw();let w=null,bad=false;try{w=await wav(new Blob(parts,{type:me.mimeType}))}catch(e){bad=true}
+  if(!w){busy=false;say(bad?'That one didn’t save. Try it again.':'I couldn’t hear you. Get a little closer and try again.');return draw()}
+  clips[L[i][0]]=w;const ok=await keep(L[i][0],w);busy=false;say(ok?'Got it! Listen, or go to the next line.':'Got it, but this browser won’t remember it if you close the page.');draw()};
+ me.start();mr=me;busy=false;say('Recording. Read the line, then tap Stop.');draw()}
+function stopAll(){playing++;au.pause();$('play').textContent='Play my pretend live';$('show').hidden=true}
+$('rec').onclick=()=>{if(mr){mr.stop();return}start()};
+$('hear').onclick=()=>{stopAll();sound(at).then(ok=>ok||say('Turn your sound up and try again.'))};
+const goTo=i=>{stopAll();at=i;say('');draw()};
+$('next').onclick=()=>goTo(at+1);$('back').onclick=()=>goTo(at-1);$('dots').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled)goTo(+b.dataset.i)};
+$('play').onclick=async()=>{if($('play').textContent==='Stop')return stopAll();stopAll();const me=playing;$('play').textContent='Stop';$('show').hidden=false;
+ for(const [w,ids] of SHOW){const x=ids.filter(has);if(!x.length)continue;$('when').textContent=w;for(const i of x){$('what').textContent='“'+L[i][0]+'”';await sound(i);if(me!==playing)return}await new Promise(r=>setTimeout(r,900));if(me!==playing)return}
+ stopAll()};
+// one zip file with every clip and the words that go with it
+function zip(files){const T=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),crc=b=>{let c=-1;for(const x of b)c=T[(c^x)&255]^(c>>>8);return (c^-1)>>>0},E=new TextEncoder(),out=[],cd=[];let off=0,cs=0;
+ for(const [name,b] of files){const nm=E.encode(name),c=crc(b),h=(sig,extra)=>{const v=new DataView(new ArrayBuffer(extra?46:30));let p=0;const u2=x=>{v.setUint16(p,x,true);p+=2},u4=x=>{v.setUint32(p,x,true);p+=4};u4(sig);if(extra)u2(20);u2(20);u2(0);u2(0);u2(0);u2(33);u4(c);u4(b.length);u4(b.length);u2(nm.length);u2(0);if(extra){u2(0);u2(0);u2(0);u4(0);u4(off)}return new Uint8Array(v.buffer)};const lh=h(0x04034b50),ch=h(0x02014b50,1);out.push(lh,nm,b);cd.push(ch,nm);off+=30+nm.length+b.length;cs+=46+nm.length}
+ const v=new DataView(new ArrayBuffer(22));v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,cs,true);v.setUint32(16,off,true);return new Blob([...out,...cd,new Uint8Array(v.buffer)],{type:'application/zip'})}
+$('save').onclick=async()=>{const fs=L.map(([t],i)=>[String(i+1).padStart(2,'0')+'.wav',new Uint8Array(clips[t])]);fs.push(['lines.json',new TextEncoder().encode(JSON.stringify(L.map(([t],i)=>({file:String(i+1).padStart(2,'0')+'.wav',text:t}))))]);const f=new File([zip(fs)],'room-rescue-voice.zip',{type:'application/zip'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove()};
+const enter=()=>{$('intro').hidden=true;$('card').hidden=$('foot').hidden=false;draw()};
+$('begin').onclick=enter;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mr)mr.stop();stopAll()}});
+opened.then(()=>{if(n()){const i=L.findIndex((_,i)=>!has(i));at=i<0?0:i;enter()}});
+</script></body></html>

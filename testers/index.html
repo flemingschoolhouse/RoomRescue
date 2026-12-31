@@ -156,17 +156,27 @@ function plan(){const segs=ord().filter(k=>S.on.includes(k)),o=[];let t=0,k='wel
 const prep=()=>`<div class="sec"><h2>Your live, start to finish</h2><ol class="plan">${plan().map(([t,k])=>`<li style="--c:${SEG[k].c}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${SEG[k].n}</li>`).join('')}</ol><small>This is your plan. Skip ahead or stay longer any time you like.</small></div>`;
 const ready=()=>`<div class="sec"><h2>Before you go on</h2><div class="segs">${CK.map((c,i)=>`<button id="ck${i}" data-a="ck" data-x="${i}" style="--c:#8fe3c0" aria-pressed="${!!ck[i]}"><i></i>${c}</button>`).join('')}</div></div>`;
 // ear coach: reads a short version of each new prompt out loud
-const talk=t=>{try{const y=window.speechSynthesis;if(!y)return false;y.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;y.speak(u);return true}catch(e){return false}};
-const hush=()=>{try{window.speechSynthesis?.cancel()}catch(e){}};
+// a line recorded on the voice page (same device, same browser) plays instead of the robot
+const CL={},au=new Audio();let turn=0,open1=false;
+try{const q=indexedDB.open('room-rescue-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onsuccess=()=>{try{const c=q.result.transaction('clips').objectStore('clips').openCursor();c.onsuccess=()=>{const k=c.result;if(!k)return;CL[k.key]=URL.createObjectURL(new Blob([k.value],{type:'audio/wav'}));k.continue()}}catch(e){}}}catch(e){}
+const QUIET='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+// phones only allow sound after a tap, so the first tap opens it up
+function unlock(){if(open1||!Object.keys(CL).length)return;open1=true;try{au.src=QUIET;au.play().catch(()=>{open1=false})}catch(e){}}
+const robot=(t,then)=>{const y=window.speechSynthesis;if(!y)return false;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;u.onend=then;y.speak(u);return true};
+function talk(t){try{const q=[].concat(t).filter(Boolean),me=++turn;au.pause();window.speechSynthesis?.cancel();let ok=true;
+ const step=()=>{if(me!==turn||!q.length)return;if(!CL[q[0]]){let x=q.shift();while(q.length&&!CL[q[0]])x+=' '+q.shift();ok=robot(x,step);return}
+  const x=q.shift(),bad=()=>{if(me===turn)robot(x,step)};au.onended=step;au.src=CL[x];au.play().catch(e=>{if(e&&e.name!=='AbortError')bad()})};
+ step();return ok}catch(e){return false}}
+const hush=()=>{turn++;try{au.pause();window.speechSynthesis?.cancel()}catch(e){}};
 const brief=t=>{const m=t.match(/^.*?[.!?…]+[”"]?(?=\s|$)/);let x=m?m[0]:t;const rest=t.slice(x.length).trim(),n=rest.match(/^.*?[.!?…]+[”"]?(?=\s|$)/);if(x.length<45&&n)x+=' '+n[0];return x};
 let heard='',seg0='';
 function ear(){const l=S.live;if(S.v!=='live'){heard=seg0='';return hush()}if(!S.ear||l.pa){return hush()}
  const key=[l.seg,l.done.length,play,l.gk,quiet,help,l.li[l.seg],S.gi[l.gk],l.rev].join('~');if(key===heard)return;const first=seg0!==l.seg+l.done.length;heard=key;seg0=l.seg+l.done.length;
  const c=cur(),game=play||l.seg==='trivia',st=lines(S.stories);
- if(quiet)return talk('Quiet is fine. Answer it yourself, then tell them '+(st.length?'about '+st[(l.quiet-1)%st.length]:'why you asked')+'.');
+ if(quiet)return talk(st.length?['Quiet is fine. Answer it yourself.','Now tell them about',st[(l.quiet-1)%st.length]+'.']:['Quiet is fine. Answer it yourself.','Then tell them why you asked.']);
  if(help!==null)return talk(c[0]);
- if(game){const g=gq();return talk(l.rev&&g.a?g.a:(first||play?GN[l.gk]+'. ':'')+g.q+' '+(g.a?'':g.r))}
- talk((first?'Next up: '+SEG[l.seg].n+'. ':'')+brief(c[0]))}
+ if(game){const g=gq();return talk(l.rev&&g.a?g.a:[first&&!play?'Next up: Game time.':'',first||play?GN[l.gk]+'.':'',g.q,g.a?'':g.r])}
+ talk([first?'Next up: '+SEG[l.seg].n+'.':'',brief(c[0])])}
 // hearts when the goal is reached
 function party(){const d=document.createElement('div');d.className='party';d.setAttribute('role','status');d.innerHTML='<b>You did it!</b>'+Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.16}s;color:${['#e8175d','#ffd02e','#fff','#d6b5ff'][i%4]}">&#9829;</i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),4200);if(S.ear)talk('You reached your goal! Celebrate, and thank everybody.')}
 // move your setup to another device
@@ -239,10 +249,10 @@ function draw(){const f=document.activeElement?.id;app.innerHTML=S.v==='live'?li
 async function copy(){const r=S.last,t='Room Rescue feedback\n'+r.d+', '+r.min+' minutes live\nKind of live: '+(KD[S.kind]||KD.room).n+'\nCoach in my ear: '+(S.ear?'on':'off')+'\nTapped Nobody answered: '+(r.quiet||0)+'\nTapped I\'m stuck: '+r.stuck+(r.best?'\nBest part: '+SEG[r.best].n:'')+'\n\n'+FQ.map((q,i)=>q+'\n'+((S.fb[i]||'').trim()||'(blank)')).join('\n\n'),m=document.getElementById('cm');
  try{await navigator.clipboard.writeText(t);m.textContent='Copied! Now paste it in a message to @floridamomof8, or email hello@floridamomof8.com.'}catch(e){let x=document.getElementById('fx');if(!x){x=document.createElement('textarea');x.id='fx';x.rows=8;x.readOnly=true;x.setAttribute('aria-label','Your feedback to copy');m.after(x)}x.value=t;x.select();m.textContent='Press and hold the text below to copy it, then send it to @floridamomof8.'}}
 app.addEventListener('input',e=>{const f=e.target.dataset.f,fn=e.target.dataset.n;if(fn){S.fb[fn]=e.target.value;save()}if(f){S[f]=e.target.value;save()}});
-app.addEventListener('click',e=>{const sm=e.target.closest('details.fold>summary');if(sm){const d=sm.parentElement;op[d.dataset.k]=!d.open;return}const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='copy')return copy();const a=b.dataset.a,x=b.dataset.x,l=S.live,v=S.v;if(a!=='end')end=false;
+app.addEventListener('click',e=>{unlock();const sm=e.target.closest('details.fold>summary');if(sm){const d=sm.parentElement;op[d.dataset.k]=!d.open;return}const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='copy')return copy();const a=b.dataset.a,x=b.dataset.x,l=S.live,v=S.v;if(a!=='end')end=false;
  if(a==='len')S.len=+x;
  if(a==='ear')S.ear=!!x;
- if(a==='eartest'){if(!talk('Hey! This is your Room Rescue coach. Next up: share a growth tip.'))alert('This browser can’t talk. Try Safari or Chrome.');return}
+ if(a==='eartest'){if(!talk(['Hey! This is your Room Rescue coach.','Next up: Share a growth tip.']))alert('This browser can’t talk. Try Safari or Chrome.');return}
  if(a==='mvcopy'){const t=pack();navigator.clipboard?.writeText(t).then(()=>{mv='Copied! Now send it to yourself.';draw()},()=>{const m=document.getElementById('mt');m.value=t;m.select()});return}
  if(a==='mvload'){mv=unpack(document.getElementById('mt').value)?'Loaded! Your setup is on this device now.':'That didn’t look like a setup. Copy it again and paste the whole thing.'}
  if(a==='flow')S.flow=!!x;
