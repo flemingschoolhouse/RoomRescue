@@ -23,6 +23,8 @@ h1,h2,button,summary,.stats b{font-family:Fredoka,ui-rounded,system-ui,sans-seri
 .top{background:linear-gradient(165deg,#ffe27a,#ffc9da 60%,#ffb0cd)!important}
 .top h1.logo{font:400 clamp(46px,11vw,72px)/1.35 Pacifico,"Brush Script MT",cursive!important;color:#d3145a}
 .top .big{background:#e8175d;border-color:#e8175d}
+.party{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:grid;place-items:center;z-index:9}.party b{font:400 clamp(44px,12vw,90px)/1.4 Pacifico,"Brush Script MT",cursive;color:#d3145a;background:#fff;padding:6px 32px;border-radius:28px}.party i{position:absolute;bottom:-60px;font:normal 42px/1 system-ui;animation:up 2.8s ease-out both}@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.party i{display:none}}
 </style></head><body>
 <style>
 .top{background:var(--hot);color:#231133;padding:32px max(5vw,16px) 28px}.in{max-width:760px;margin:auto}
@@ -100,7 +102,7 @@ const gbtn=()=>{const g=gq();return `<button style="flex:0 1 auto" id="ot" data-
 const STUCK=["Beach or mountains?|Type 1 for beach, 2 for mountains.", "What did everybody eat today?|One word. Mine first.", "How's your day, from 1 to 10?|Just the number.", "What's one good thing that happened this week?|Type YES if you've had one.", "Ask me anything. I'll take the first question I see.|Type ? and I'll answer what people always ask me.", "What's your best money-saving trick?|Type 1 for coupons, 2 for buying less, 3 for no idea.", "I knew I was grown when...|Type SAME if mine is yours too.", "Early bird or night owl?|Type 1 for early, 2 for night.", "What song is stuck in your head?|Just the singer's name.", "What's a small win you're proud of?|Type WIN and I'll cheer for you.", "What state are you in, and what's it known for?|Just the two letters.", "Coffee, tea or soda?|Type C, T or S.", "Pick a name in the chat and say something kind to them.|Drop a heart for them."];
 const app=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const KEY='room-rescue-test-1';
-let S={v:'setup',len:90,goal:'50',fb:['','',''],on:['goals','teach','trivia','shout','story'],names:'',mine:'',stories:'',games:Object.keys(GN),shop:'both',prods:'',gi:{},gp:0,pi:{},flow:true,live:null,hist:[],best:''},end=false,help=null,quiet=false,play=false,ck={};
+let S={v:'setup',len:90,goal:'50',fb:['','',''],on:['goals','teach','trivia','shout','story'],names:'',mine:'',stories:'',games:Object.keys(GN),shop:'both',prods:'',ear:false,gi:{},gp:0,pi:{},flow:true,live:null,hist:[],best:''},end=false,help=null,quiet=false,play=false,ck={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const el=()=>{const l=S.live;return (l.pa||Date.now())-l.st-l.pm};
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -121,7 +123,7 @@ function next(){const l=S.live,left=S.len*6e4-el();
  l.since++;go(segs[l.pos++%segs.length])}
 function peek(){const l=S.live;if(l.seg==='close')return 'Wrap up';if(S.len*6e4-el()<=5.5*6e4)return SEG.close.n;const g=ORD.filter(k=>S.on.includes(k));
  return !g.length||(l.seg!=='welcome'&&l.since>=2)?SEG.welcome.n:SEG[g[l.pos%g.length]].n}
-function finish(){const l=S.live,min=Math.round(el()/6e4);S.last={d:new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}),min,earned:l.sum.reduce((a,b)=>a+b,0),goal:goalN(),stuck:l.stuck,quiet:l.quiet||0,len:S.len,segs:[...new Set(l.done)].filter(k=>k!=='welcome'&&k!=='close'),best:''};
+function finish(){const l=S.live,min=Math.round(el()/6e4);S.last={d:new Date().toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'}),min,earned:l.sum.reduce((a,b)=>a+b,0),goal:goalN(),stuck:l.stuck,quiet:l.quiet||0,n:l.n||0,len:S.len,segs:[...new Set(l.done)].filter(k=>k!=='welcome'&&k!=='close'),best:''};
  S.hist.unshift(S.last);S.hist=S.hist.slice(0,30);S.pi={...l.li};S.live=null;S.v='recap';end=false;help=null;quiet=play=false;try{lock?.release()}catch(e){}}
 function tip(r){if(r.quiet>=3&&!lines(S.stories).length)return "The room went quiet "+r.quiet+" times. Add three stories you love to tell, and I'll hand you one each time.";
 if(r.stuck>=3)return "You tapped I'm stuck "+r.stuck+" times. Before your next live, add three lines of your own so the help sounds like you.";
@@ -134,10 +136,35 @@ function plan(){const segs=ORD.filter(k=>S.on.includes(k)),o=[];let t=0,k='welco
 const prep=()=>`<div class="sec"><h2>Your live, start to finish</h2><ol class="plan">${plan().map(([t,k])=>`<li style="--c:${SEG[k].c}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${SEG[k].n}</li>`).join('')}</ol><small>This is your plan. Skip ahead or stay longer any time you like.</small></div>
 <div class="sec"><h2>Before you go on</h2><div class="segs">${CK.map((c,i)=>`<button id="ck${i}" data-a="ck" data-x="${i}" style="--c:#8fe3c0" aria-pressed="${!!ck[i]}"><i></i>${c}</button>`).join('')}</div></div>
 <button class="big" id="start2" data-a="start">I'm ready. Start my live</button>`;
+// ear coach: reads a short version of each new prompt out loud
+const talk=t=>{try{const y=window.speechSynthesis;if(!y)return false;y.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;y.speak(u);return true}catch(e){return false}};
+const hush=()=>{try{window.speechSynthesis?.cancel()}catch(e){}};
+const brief=t=>{const m=t.match(/^.*?[.!?…]+[”"]?(?=\s|$)/);let x=m?m[0]:t;const rest=t.slice(x.length).trim(),n=rest.match(/^.*?[.!?…]+[”"]?(?=\s|$)/);if(x.length<45&&n)x+=' '+n[0];return x};
+let heard='',seg0='';
+function ear(){const l=S.live;if(S.v!=='live'){heard=seg0='';return hush()}if(!S.ear||l.pa){return hush()}
+ const key=[l.seg,l.done.length,play,l.gk,quiet,help,l.li[l.seg],S.gi[l.gk],l.rev].join('~');if(key===heard)return;const first=seg0!==l.seg+l.done.length;heard=key;seg0=l.seg+l.done.length;
+ const c=cur(),game=play||l.seg==='trivia',st=lines(S.stories);
+ if(quiet)return talk('Quiet is fine. Answer it yourself, then tell them '+(st.length?'about '+st[(l.quiet-1)%st.length]:'why you asked')+'.');
+ if(help!==null)return talk(c[0]);
+ if(game){const g=gq();return talk(l.rev&&g.a?g.a:(first||play?GN[l.gk]+'. ':'')+g.q+' '+(g.a?'':g.r))}
+ talk((first?'Next up: '+SEG[l.seg].n+'. ':'')+brief(c[0]))}
+// hearts when the goal is reached
+function party(){const d=document.createElement('div');d.className='party';d.setAttribute('role','status');d.innerHTML='<b>You did it!</b>'+Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.16}s;color:${['#e8175d','#ffd02e','#fff','#d6b5ff'][i%4]}">&#9829;</i>`).join('');document.body.append(d);setTimeout(()=>d.remove(),4200);if(S.ear)talk('You reached your goal! Celebrate, and thank everybody.')}
+// move your setup to another device
+const MV=['len','goal','on','names','mine','stories','games','shop','prods','flow','ear'];
+const pack=()=>'ROOMRESCUE:'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(Object.fromEntries(MV.map(k=>[k,S[k]]))))));
+function unpack(t){try{const m=t.match(/ROOMRESCUE:([A-Za-z0-9+\/=]+)/);if(!m)return false;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));
+ for(const k of ['goal','names','mine','stories','prods'])if(typeof o[k]==='string')S[k]=o[k].slice(0,5000);
+ if([30,60,90,120].includes(o.len))S.len=o.len;if(['teach','sell','both'].includes(o.shop))S.shop=o.shop;
+ if(Array.isArray(o.on))S.on=ORD.filter(k=>o.on.includes(k));if(Array.isArray(o.games))S.games=Object.keys(GN).filter(k=>o.games.includes(k));
+ S.flow=!!o.flow;S.ear=!!o.ear;return true}catch(e){return false}}
+let mv='';
+const move=()=>`<details class="sec" ${mv?'open':''}><summary>Move my setup to another device</summary><p>Copies your stories, names, lines and choices so you don't have to type them again.</p><button id="mc" data-a="mvcopy">1. Copy my setup</button><label for="mt">2. Send it to yourself, then paste it here on the other device</label><textarea id="mt" rows="3"></textarea><button id="ml" data-a="mvload">3. Load it</button><p role="status"><b>${mv}</b></p></details>`;
 function setup(){return `<div class="top"><div class="in"><h1 class="logo">Room Rescue</h1><p><b>Ready to go live?</b> Walk in with a plan, always know what's next, and keep it flowing from hello to goodbye.</p><button class="big" id="start" data-a="start">Start my live</button></div></div>
 <div class="body"><div class="in">
 ${how()}<div class="sec"><h2>How long?</h2><div class="row pick">${[30,60,90,120].map(m=>`<button id="len${m}" data-a="len" data-x="${m}" aria-pressed="${S.len===m}">${m} min</button>`).join('')}</div></div>
 <div class="sec"><h2>How should it move along?</h2><div class="row pick"><button id="fl1" data-a="flow" data-x="1" aria-pressed="${!!S.flow}">By itself</button><button id="fl0" data-a="flow" data-x="" aria-pressed="${!S.flow}">When I tap Next</button></div><small>By itself means no tapping. The screen changes color when it's time for the next part, and Keep going lets you stay.</small></div>
+<div class="sec"><h2>Coach in my ear</h2><div class="row pick"><button id="er1" data-a="ear" data-x="1" aria-pressed="${!!S.ear}">On</button><button id="er0" data-a="ear" data-x="" aria-pressed="${!S.ear}">Off</button></div><small>It says what's next out loud, so you can keep your eyes on your live. Connect one earbud to THIS device, not the phone you're live on, or your room will hear it too.</small>${S.ear?'<button id="et" data-a="eartest">Test the voice</button>':''}</div>
 <div class="sec"><label for="goal"><h2>Today's goal in dollars</h2></label><input id="goal" data-f="goal" inputmode="numeric" value="${esc(S.goal)}"><small>Starts at $50 as an example. Leave it blank to hide the goal bar.</small></div>
 <div class="sec"><h2>What's in today's live?</h2><div class="segs">${ORD.map(k=>`<button id="s-${k}" data-a="seg" data-x="${k}" style="--c:${SEG[k].c}" aria-pressed="${S.on.includes(k)}"><i></i>${SEG[k].n}</button>`).join('')}</div></div>
 ${S.on.includes('shop')?`<div class="sec"><h2>What's your TikTok Shop part for?</h2><div class="row pick">${[['teach','Teaching'],['sell','Selling'],['both','Both']].map(([k,n])=>`<button id="sh-${k}" data-a="shop" data-x="${k}" aria-pressed="${S.shop===k}">${n}</button>`).join('')}</div><small>Teaching helps people get started with TikTok Shop. Selling helps you show your products. Both takes turns.</small>${S.shop==='teach'?'':`<label for="prods">Products you're showing today</label><textarea id="prods" data-f="prods" rows="3" placeholder="One per line, like: this pink tumbler">${esc(S.prods)}</textarea>`}</div>`:''}
@@ -145,11 +172,11 @@ ${S.on.includes('shop')?`<div class="sec"><h2>What's your TikTok Shop part for?<
 <div class="sec"><label for="stories"><h2>Stories you could tell for three minutes</h2></label><textarea id="stories" data-f="stories" rows="4" placeholder="One per line, just a few words each">${esc(S.stories)}</textarea><small>When the room goes quiet, I'll hand you one of these.</small></div>
 <div class="sec"><label for="names"><h2>People to shout out</h2></label><textarea id="names" data-f="names" rows="3" placeholder="One name per line">${esc(S.names)}</textarea></div>
 <div class="sec"><label for="mine"><h2>Your own “I'm stuck” lines</h2></label><textarea id="mine" data-f="mine" rows="4" placeholder="One per line. Add | and an easy reply, like: Zoo or hippo? | Type 1 or 2">${esc(S.mine)}</textarea></div>
-${prep()}${hist()}</div></div>`}
-function how(){const b=`<ol class="how"><li><b>Use a second screen.</b> Put this on a tablet, spare phone or monitor, right beside the phone you're live on.</li><li><b>Add three or four stories below.</b> Just a few words each. This is what makes it sound like you.</li><li><b>Check your plan</b> and the get-ready list, then tap Start my live. It moves along by itself. Tap Keep going to stay on something good.</li><li><b>Need a hand?</b> Tap I'm stuck for something to say, or Nobody answered if the room goes quiet. You can pick a quick game there too.</li></ol><p>Please try it on 3 lives. After each one, there's a spot to tell me what you loved and what bugged you. Be honest, that's the whole point!</p><p>It doesn't connect to TikTok, so you tap in your own earnings. What you type stays on this device, in this browser.</p>`;
+${prep()}${move()}${hist()}</div></div>`}
+function how(){const b=`<ol class="how"><li><b>Use a second screen.</b> Put this on a tablet, spare phone or monitor, right beside the phone you're live on.</li><li><b>Add three or four stories below.</b> Just a few words each. This is what makes it sound like you.</li><li><b>Check your plan</b> and the get-ready list, then tap Start my live. It moves along by itself. Tap Keep going to stay on something good.</li><li><b>Can't look away from your live?</b> Turn on Coach in my ear and wear one earbud.</li><li><b>Need a hand?</b> Tap I'm stuck for something to say, or Nobody answered if the room goes quiet. You can pick a quick game there too.</li></ol><p>Please try it on 3 lives. After each one, there's a spot to tell me what you loved and what bugged you. Be honest, that's the whole point!</p><p>It doesn't connect to TikTok, so you tap in your own earnings. What you type stays on this device, in this browser.</p>`;
  return S.hist.length?`<details class="sec"><summary>How this works</summary>${b}</details>`:`<div class="sec"><h2>Thanks for testing this!</h2>${b}</div>`}
-const FQ=['When did it actually help you?','What bugged you, or what did you ignore?','What do you wish it did?'];
-function fbk(){return `<div class="sec"><h2>Tell me the truth</h2>${FQ.map((q,i)=>`<label for="fb${i}">${q}</label><textarea id="fb${i}" data-n="${i}" rows="2">${esc(S.fb[i])}</textarea>`).join('')}<button id="cp" data-a="copy" class="big">Copy my feedback</button><p id="cm" role="status">Then paste it in a message to me, @floridamomof8, or email hello@floridamomof8.com.</p></div>`}
+const FQ=['When did it actually help you?','What bugged you, or what did you ignore?','What do you wish it did?','Would you pay for this every month? What would feel fair, or what would make it worth it?'];
+function fbk(){return `<div class="sec"><h2>Tell me the truth</h2>${FQ.map((q,i)=>`<label for="fb${i}">${q}</label><textarea id="fb${i}" data-n="${i}" rows="2">${esc(S.fb[i]||'')}</textarea>`).join('')}<button id="cp" data-a="copy" class="big">Copy my feedback</button><p id="cm" role="status">Then paste it in a message to me, @floridamomof8, or email hello@floridamomof8.com.</p></div>`}
 function hist(){return S.hist.length?`<div class="sec"><h2>Your past lives</h2><div class="hist">${S.hist.slice(0,10).map(r=>`<div><span>${esc(r.d)}</span><span>${r.min} min</span><b>$${r.earned}</b></div>`).join('')}</div><small>Saved on this device only.</small></div>`:''}
 function live(){const l=S.live,g=SEG[l.seg],G=goalN(),sum=l.sum.reduce((a,b)=>a+b,0);
  if(quiet){const c=cur(),t=lines(S.stories),y=t.length?t[(l.quiet-1)%t.length]:'';return `<div class="stage" style="--c:#8fd0ff"><div class="cue"><p class="left">Quiet is fine. You asked: ${esc(c[0])}</p><ol class="res"><li><b>Answer it yourself</b><span>Say your answer and the reason why.</span></li><li><b>Make it easy</b><span>${esc(c[1])}</span></li><li><b>Keep talking</b><span>${y?'“While you type, let me tell you about '+esc(y)+'.”':'“While you type, let me tell you why I asked.”'}</span></li></ol></div><div class="foot"><button class="big" id="qb" data-a="back">I'm rolling again</button><button id="qn" data-a="next">Move on to: ${esc(peek())}</button><p class="left">Or play a quick game:</p><div class="chips">${games().map(k=>`<button id="g-${k}" data-a="play" data-x="${k}">${GN[k]}</button>`).join('')}</div></div></div>`}
@@ -159,10 +186,10 @@ function live(){const l=S.live,g=SEG[l.seg],G=goalN(),sum=l.sum.reduce((a,b)=>a+
  else{const c=cur();say=`<p class="say long">${esc(c[0])}</p><p class="ez">${esc(c[1])}</p><p class="ez2" id="gt"></p>`}
  const nm=lines(S.names);if(l.seg==='shout'&&nm.length)say+=`<p class="say"><b>${nm.slice(0,5).map(esc).join(', ')}</b></p>`;
  return `<div class="stage" style="--c:${g.c}"><div class="bar"><span id="tl"></span><span class="row"><button id="pz" data-a="pause">${l.pa?'Resume':'Pause'}</button><button id="en" data-a="end">${end?'Yes, end it':'End'}</button></span></div>
-<div class="cue"><h1>${l.seg==='trivia'?GN[l.gk||'trivia']:g.n}</h1>${say}<div class="row" style="flex-wrap:wrap">${l.seg==='trivia'?gbtn():'<button style="flex:0 1 auto" id="ot" data-a="other">Say something else</button>'}<button style="flex:0 1 auto;background:#231133;color:#fff;border-color:#231133" id="qt" data-a="quiet">Nobody answered</button><button style="flex:0 1 auto" id="kg" data-a="keep">Keep going +5 min</button></div><p class="left" id="sl"></p></div>
+<div class="cue"><h1>${l.seg==='trivia'?GN[l.gk||'trivia']:g.n}</h1>${say}<div class="row" style="flex-wrap:wrap">${l.seg==='trivia'?gbtn():'<button style="flex:0 1 auto" id="ot" data-a="other">Say something else</button>'}<button style="flex:0 1 auto;background:#231133;color:#fff;border-color:#231133" id="qt" data-a="quiet">Nobody answered</button><button style="flex:0 1 auto" id="kg" data-a="keep">Keep going +5 min</button>${l.ear?`<button style="flex:0 1 auto" id="em" data-a="ear" data-x="${S.ear?'':1}">${S.ear?'Turn voice off':'Turn voice on'}</button>`:''}</div><p class="left" id="sl"></p></div>
 <div class="foot">${G?`<div class="goal"><div class="bar"><span>$${sum} of $${G}</span><span>${sum>=G?'You did it!':'$'+(G-sum)+' to go'}</span></div><div class="cells">${Array.from({length:20},(_,i)=>`<i class="${sum/G*20>=i+1?'on':''}"></i>`).join('')}</div><div class="row">${[1,5,20].map(n=>`<button id="a${n}" data-a="add" data-x="${n}">+$${n}</button>`).join('')}<button id="un" data-a="undo">Undo</button></div></div>`:''}
 <div class="row"><button class="stuck" id="st" data-a="stuck">I'm stuck</button><button class="big" id="nx" data-a="next" style="width:auto">Next</button></div><p style="font-weight:500">Up next: <span id="pk"></span></p><p class="keys">Keyboard: N next, Q nobody answered, S stuck, K keep going, B back</p></div></div>`}
-function recap(){const r=S.last;return `<div class="top"><div class="in"><h1>You showed up. That's a win.</h1><p>Room Rescue recap for ${esc(r.d)}</p><div class="stats"><div><b>${r.min}</b>minutes live</div><div><b>$${r.earned}</b>${r.goal?'of $'+r.goal:'earned'}</div><div><b>${r.segs.length}</b>segments done</div></div></div></div>
+function recap(){const r=S.last;return `<div class="top"><div class="in"><h1>You showed up. That's a win.</h1><p>Room Rescue recap for ${esc(r.d)}</p><div class="stats"><div><b>${r.min}</b>minutes live</div><div><b>$${r.earned}</b>${r.goal?'of $'+r.goal:'earned'}</div><div><b>${r.segs.length}</b>segments done</div></div>${r.n?`<p style="margin:16px 0 0">Room Rescue had <b>${r.n} things ready for you to say</b>${r.quiet+r.stuck?`, and jumped in <b>${r.quiet+r.stuck} time${r.quiet+r.stuck===1?'':'s'}</b> when you needed a hand`:''}.</p>`:''}</div></div>
 <div class="body"><div class="in">${r.segs.length?`<div class="sec"><h2>Which part went best?</h2><div class="segs">${r.segs.map(k=>`<button id="b-${k}" data-a="best" data-x="${k}" style="--c:${SEG[k].c}" aria-pressed="${r.best===k}"><i></i>${SEG[k].n}</button>`).join('')}</div></div>`:''}
 <div class="tip"><h2>Try this next time</h2><p style="margin-top:8px">${tip(r)}</p></div>${fbk()}<button class="big" id="nw" data-a="home" style="background:#ffd02e;color:#231133;border-color:#ffd02e">Plan my next live</button>${hist()}</div></div>`}
 const pace=()=>{const k=S.live.seg;return k==='story'?(lines(S.stories).length?18e4:12e4):['welcome','goals','shout'].includes(k)?45e3:k==='close'?75e3:9e4};
@@ -175,17 +202,21 @@ function tick(){if(S.v!=='live'||help!==null||quiet)return;const l=S.live;
  if(auto&&s<=-15e3){next();draw();return}x.className=s>(auto?3e4:0)?'left':'left up';
  x.textContent=s>(auto?3e4:0)?mmss(s)+' on this one':auto?(s>0?'Start wrapping up. Next: '+peek():'Moving to '+peek()+' in '+Math.max(0,Math.ceil((s+15e3)/1e3))):l.seg==='close'?'Say goodbye, then tap End':'Time’s up! Tap Next, or keep this going';
  document.getElementById('pk').textContent=peek()}
-function draw(){const f=document.activeElement?.id;app.innerHTML=S.v==='live'?live():S.v==='recap'?recap():setup();if(f)document.getElementById(f)?.focus({preventScroll:true});tick();save()}
-async function copy(){const r=S.last,t='Room Rescue feedback\n'+r.d+', '+r.min+' minutes live\nTapped Nobody answered: '+(r.quiet||0)+'\nTapped I\'m stuck: '+r.stuck+(r.best?'\nBest part: '+SEG[r.best].n:'')+'\n\n'+FQ.map((q,i)=>q+'\n'+(S.fb[i].trim()||'(blank)')).join('\n\n'),m=document.getElementById('cm');
+function draw(){const f=document.activeElement?.id;app.innerHTML=S.v==='live'?live():S.v==='recap'?recap():setup();if(f)document.getElementById(f)?.focus({preventScroll:true});tick();const l=S.live;if(l&&S.v==='live'){const k=[l.seg,l.done.length,play,l.gk,help,l.li[l.seg],S.gi[l.gk]].join('~');if(k!==l.k){l.k=k;l.n=(l.n||0)+1}}save();ear()}
+async function copy(){const r=S.last,t='Room Rescue feedback\n'+r.d+', '+r.min+' minutes live\nCoach in my ear: '+(S.ear?'on':'off')+'\nTapped Nobody answered: '+(r.quiet||0)+'\nTapped I\'m stuck: '+r.stuck+(r.best?'\nBest part: '+SEG[r.best].n:'')+'\n\n'+FQ.map((q,i)=>q+'\n'+((S.fb[i]||'').trim()||'(blank)')).join('\n\n'),m=document.getElementById('cm');
  try{await navigator.clipboard.writeText(t);m.textContent='Copied! Now paste it in a message to @floridamomof8, or email hello@floridamomof8.com.'}catch(e){let x=document.getElementById('fx');if(!x){x=document.createElement('textarea');x.id='fx';x.rows=8;x.readOnly=true;x.setAttribute('aria-label','Your feedback to copy');m.after(x)}x.value=t;x.select();m.textContent='Press and hold the text below to copy it, then send it to @floridamomof8.'}}
 app.addEventListener('input',e=>{const f=e.target.dataset.f,fn=e.target.dataset.n;if(fn){S.fb[fn]=e.target.value;save()}if(f){S[f]=e.target.value;save()}});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='copy')return copy();const a=b.dataset.a,x=b.dataset.x,l=S.live,v=S.v;if(a!=='end')end=false;
  if(a==='len')S.len=+x;
+ if(a==='ear')S.ear=!!x;
+ if(a==='eartest'){if(!talk('Hey! This is your Room Rescue coach. Next up: share a growth tip.'))alert('This browser can’t talk. Try Safari or Chrome.');return}
+ if(a==='mvcopy'){const t=pack();navigator.clipboard?.writeText(t).then(()=>{mv='Copied! Now send it to yourself.';draw()},()=>{const m=document.getElementById('mt');m.value=t;m.select()});return}
+ if(a==='mvload'){mv=unpack(document.getElementById('mt').value)?'Loaded! Your setup is on this device now.':'That didn’t look like a setup. Copy it again and paste the whole thing.'}
  if(a==='flow')S.flow=!!x;
  if(a==='seg')S.on=S.on.includes(x)?S.on.filter(k=>k!==x):[...S.on,x];
  if(a==='shop')S.shop=x;
  if(a==='ck')ck[x]=!ck[x];
- if(a==='start'){ck={};S.live={st:Date.now(),pa:0,pm:0,seg:'',ss:0,li:{...S.pi},s0:((S.pi||{}).shop??-1)+1,pos:0,since:0,sum:[],stuck:0,sk:rnd(STUCK.length),done:[],rev:false};S.v='live';go('welcome');wake()}
+ if(a==='start'){ck={};S.live={st:Date.now(),pa:0,pm:0,seg:'',ss:0,li:{...S.pi},s0:((S.pi||{}).shop??-1)+1,pos:0,since:0,sum:[],ear:S.ear,stuck:0,sk:rnd(STUCK.length),done:[],rev:false};S.v='live';go('welcome');wake()}
  if(a==='next'){help=null;quiet=play=false;next()}
  if(a==='play'){help=null;quiet=false;play=true;nq(x)}
  if(a==='sw')sw();
@@ -195,7 +226,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
  if(a==='stuck'){const all=[...lines(S.mine),...STUCK];if(help===null)l.stuck++;help=all[l.sk++%all.length]}
  if(a==='keep')l.ex=(l.ex||0)+3e5+Math.max(0,-segLeft());
  if(a==='back'){if(quiet)quiet=false;else play=false;help=null;l.gt=el();const z=segLeft();if(S.flow&&z<2e4)l.ex=(l.ex||0)+2e4-z}
- if(a==='add')l.sum.push(+x);if(a==='undo')l.sum.pop();
+ if(a==='add'){const w=l.sum.reduce((p,c)=>p+c,0);l.sum.push(+x);if(goalN()&&w<goalN()&&w+ +x>=goalN())party()}if(a==='undo')l.sum.pop();
  if(a==='pause'){if(l.pa){l.pm+=Date.now()-l.pa;l.pa=0}else l.pa=Date.now()}
  if(a==='end'){if(end)finish();else end=true}
  if(a==='best'){S.last.best=S.last.best===x?'':x;S.hist[0]=S.last}
