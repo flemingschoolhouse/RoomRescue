@@ -20,14 +20,14 @@ button:disabled{opacity:.45;cursor:default}button:focus-visible,.btn:focus-visib
 .show{min-height:190px;border-radius:20px;background:#ffd9a0;padding:20px;display:grid;align-content:center;gap:8px;text-align:center}.show b{font:600 27px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
 </style></head><body><main>
 <div><h1>Room Rescue</h1><h2>Let's hear your voice!</h2></div>
-<section class="card" id="intro"><p>Read 20 short lines, one at a time. Then you'll hear yourself coaching a pretend live.</p><p>Go somewhere quiet and hold your phone about a hand away. Talk like you're helping a friend, not reading.</p><p>When your phone asks to use the microphone, tap <b>Allow</b>.</p><button class="pink" id="begin">Let's do it</button></section>
+<section class="card" id="intro"><p>Read 21 short lines, one at a time. Then you'll hear yourself coaching a pretend live.</p><p>Go somewhere quiet and hold your phone about a hand away. Talk like you're helping a friend, not reading.</p><p>When your phone asks to use the microphone, tap <b>Allow</b>.</p><button class="pink" id="begin">Let's do it</button></section>
 <section class="card" id="card" hidden>
 <div class="dots" id="dots"></div><p><b id="count"></b> <span class="how" id="hint"></span></p>
 <div class="line" id="line"></div><div class="meter" aria-hidden="true"><i id="lv"></i></div>
 <button class="pink" id="rec">Record</button><p id="msg" role="status"></p>
 <div class="row"><button id="hear">Listen</button><button class="dark" id="next">Next line</button></div><button id="back" style="border:0;min-height:44px;padding:4px">Go back one</button></section>
 <section class="card" id="prev" hidden><h2>Hear it as a coach</h2><p id="ptext"></p><div class="show" id="show" hidden><span id="when"></span><b id="what"></b></div><button class="pink" id="play">Play my pretend live</button></section>
-<section class="card" id="fin" hidden><h2>All 20 are done!</h2><p>Room Rescue will use your voice for these lines on this device, in this browser. The robot still says the rest for now.</p><a class="btn dark" href="../testers/">Open Room Rescue</a><button id="save">Save my recordings</button><p>This makes one file. Send it to Claude so your voice can go in the app for everybody.</p></section>
+<section class="card" id="fin" hidden><h2>All 21 are done!</h2><p>Room Rescue will use your voice for these lines on this device, in this browser. The robot still says the rest for now.</p><a class="btn dark" href="../testers/">Open Room Rescue</a><button id="save">Save my recordings</button><p>This makes one file. Send it to Claude so your voice can go in the app for everybody.</p></section>
 <p id="foot" hidden style="font-size:16px">Your recordings stay on this device until you save and send them.</p>
 </main><script>
 const L=[
@@ -50,8 +50,9 @@ const L=[
 ['Next up: Hashtags and post ideas.','Happy and quick.'],
 ['You reached your goal! Celebrate, and thank everybody.','Go big on this one!'],
 ['Next up: Bring it home.','Happy, and a little softer.'],
-["We're almost done! Thank you for spending your time with me today.",'Sweet and thankful.']];
-const SHOW=[['You tap Start',[0]],['Your live begins',[1,2]],['45 seconds later',[3]],['Time for the next part',[4,5]],['You ask a question, and nobody answers',[10,11]],['You keep going',[6,7]],['A gift comes in, and you hit your goal!',[17]],['Time to celebrate people',[13,14]],['Almost done',[18,19]]];
+["We're almost done! Thank you for spending your time with me today.",'Sweet and thankful.'],
+['Say this:','Short and clear. You say this right before the words for their room.']];
+const SHOW=[['You tap Start',[0]],['Your live begins',[1,20,2]],['45 seconds later',[20,3]],['Time for the next part',[4,20,5]],['You ask a question, and nobody answers',[10,11]],['You keep going',[6,20,7]],['A gift comes in, and you hit your goal!',[17]],['Time to celebrate people',[13,20,14]],['Almost done',[18,20,19]]];
 const $=id=>document.getElementById(id),clips={},au=new Audio();let at=0,db=null,mr=null,busy=false,playing=0;
 const say=t=>$('msg').textContent=t,has=i=>!!clips[L[i][0]],n=()=>L.filter((_,i)=>has(i)).length;
 const opened=new Promise(ok=>{try{const q=indexedDB.open('room-rescue-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('clips');q.onerror=()=>ok();q.onsuccess=()=>{db=q.result;const c=db.transaction('clips').objectStore('clips').openCursor();c.onerror=()=>ok();c.onsuccess=()=>{const k=c.result;if(!k)return ok();if(L.some(x=>x[0]===k.key))clips[k.key]=k.value;k.continue()}}}catch(e){ok()}});
