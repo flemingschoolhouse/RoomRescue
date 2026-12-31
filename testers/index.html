@@ -123,7 +123,7 @@ if(r.stuck>=3)return "You tapped I'm stuck "+r.stuck+" times. Before your next l
  if(r.goal&&r.earned>=r.goal)return "You reached your goal! Raise it a little next time and tell the room early.";
  if(r.best)return "“"+SEG[r.best].n+"” went best. Do it sooner next time, while people are still arriving.";
  return "Share your goal in the first ten minutes next time, then update the room halfway through."}
-const CK=['Phone charged or plugged in','Notifications off','Light on your face','Water nearby','Live title typed','First thing I’ll say is ready'];
+const CK=['Video posted 15 minutes before','Phone charged or plugged in','Notifications off','Ring light turned on','TikFinity turned on','Water nearby','Live title typed','First thing I’ll say is ready'];
 function plan(){const segs=ORD.filter(k=>S.on.includes(k)),o=[];let t=0,k='welcome',n=0,i=0;while(o.length<60){o.push([t,k]);if(k==='close')break;t+=SEG[k].m;if(S.len-t<=5.5)k='close';else if(!segs.length||(k!=='welcome'&&n>=2)){n=0;k='welcome'}else{n++;k=segs[i++%segs.length]}}return o}
 const prep=()=>`<div class="sec"><h2>Your live, start to finish</h2><ol class="plan">${plan().map(([t,k])=>`<li style="--c:${SEG[k].c}"><b>${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</b>${SEG[k].n}</li>`).join('')}</ol><small>This is your plan. Skip ahead or stay longer any time you like.</small></div>
 <div class="sec"><h2>Before you go on</h2><div class="segs">${CK.map((c,i)=>`<button id="ck${i}" data-a="ck" data-x="${i}" style="--c:#8fe3c0" aria-pressed="${!!ck[i]}"><i></i>${c}</button>`).join('')}</div></div>
